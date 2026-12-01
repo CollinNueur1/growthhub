@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<h1>Create your business</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form method="post" action="/dashboard/business" class="form">
+  <label>Business name <input name="name" required value="<%= values.name || '' %>"></label>
+  <label>Phone <input name="phone" value="<%= values.phone || '' %>"></label>
+  <label>WhatsApp number <input name="whatsapp" value="<%= values.whatsapp || '' %>"></label>
+  <label>Address <input name="address" value="<%= values.address || '' %>"></label>
+  <label>Description <textarea name="description" rows="4"><%= values.description || '' %></textarea></label>
+  <button type="submit">Save business</button>
+</form>
+<%- include('../partials/footer') %>

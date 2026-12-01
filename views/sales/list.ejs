@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<h1>Sales</h1>
+<p><a class="btn" href="/dashboard/sales/new">+ New sale</a></p>
+
+<% if (sales.length === 0) { %>
+  <p>No sales recorded yet.</p>
+<% } else { %>
+  <table class="table" data-filterable>
+    <thead>
+      <tr><th>Date</th><th data-filter="true">Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% sales.forEach(s => {
+           const bal = Number(s.total_amount) - Number(s.paid);
+      %>
+        <tr>
+          <td><%= new Date(s.created_at).toLocaleString() %></td>
+          <td><%= s.is_walk_in ? 'Walk-in' : (s.customer_name || '—') %></td>
+          <td><%= Number(s.total_amount).toFixed(0) %></td>
+          <td><%= Number(s.paid).toFixed(0) %></td>
+          <td><%= bal > 0 ? bal.toFixed(0) : '0' %></td>
+          <td>
+            <a href="/dashboard/sales/<%= s.id %>/receipt">Receipt</a>
+            <% if (bal > 0.001) { %>
+              · <a href="/dashboard/payments/<%= s.id %>/new">Record payment</a>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('../partials/footer') %>

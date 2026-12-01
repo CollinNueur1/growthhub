@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<h1>Record payment</h1>
+<p>Sale #<%= sale.id %> — total <strong><%= Number(sale.total_amount).toFixed(0) %></strong>,
+   paid <strong><%= paid.toFixed(0) %></strong>,
+   balance <strong><%= balance.toFixed(0) %></strong></p>
+
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form method="post" action="/dashboard/payments/<%= sale.id %>" class="form">
+  <label>Amount
+    <input name="amount" type="number" step="0.01" min="0.01" max="<%= balance %>"
+           value="<%= values.amount || balance.toFixed(2) %>" required autofocus>
+  </label>
+  <label>Method
+    <select name="method">
+      <option value="cash">Cash</option>
+      <option value="mobile_money">Mobile money</option>
+      <option value="bank">Bank</option>
+      <option value="other">Other</option>
+    </select>
+  </label>
+  <label>Note (optional)
+    <input name="note" value="<%= values.note || '' %>">
+  </label>
+  <button type="submit">Save payment</button>
+  <a class="link-btn" href="/dashboard/sales">Cancel</a>
+</form>
+<%- include('../partials/footer') %>

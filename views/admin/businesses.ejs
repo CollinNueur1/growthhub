@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrowthHub Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/table-filters.js" defer></script>
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/admin" class="brand">GrowthHub <span class="admin-tag">Admin</span></a>
+      <nav>
+        <a href="/">Public site</a>
+        <form method="post" action="/logout" class="inline">
+          <button type="submit" class="link-btn">Log out</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+
+  <h1>Businesses</h1>
+
+  <% if (notice) { %><p class="success"><%= notice %></p><% } %>
+
+  <div class="stats">
+    <div class="stat"><span class="label">Total businesses</span><span class="value"><%= summary.total %></span></div>
+    <div class="stat"><span class="label">On trial</span><span class="value"><%= summary.trial %></span></div>
+    <div class="stat"><span class="label">Premium</span><span class="value"><%= summary.premium %></span></div>
+    <div class="stat"><span class="label">Free</span><span class="value"><%= summary.free %></span></div>
+  </div>
+
+  <% if (businesses.length === 0) { %>
+    <p class="muted">No businesses registered yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table" data-filterable>
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Owner</th>
+            <th data-filter="true">Plan</th>
+            <th data-filter="true">Status</th>
+            <th>Trial ends</th>
+            <th>Premium ends</th>
+            <th>Products</th>
+            <th>Sales</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% businesses.forEach(b => { %>
+            <tr>
+              <td>
+                <a href="/b/<%= b.slug %>" target="_blank"><%= b.name %></a>
+                <div class="muted">/<%= b.slug %></div>
+              </td>
+              <td><%= b.owner_email %></td>
+              <td><span class="plan-badge plan-<%= b.plan %>"><%= b.plan.toUpperCase() %></span></td>
+              <td>
+                <span class="status status-<%= b.subscription_status === 'active' ? 'in' : (b.subscription_status === 'expired' ? 'low' : 'out') %>">
+                  <%= b.subscription_status %>
+                </span>
+              </td>
+              <td><%= b.trial_ends_at ? new Date(b.trial_ends_at).toLocaleDateString() : '—' %></td>
+              <td><%= b.subscription_ends_at ? new Date(b.subscription_ends_at).toLocaleDateString() : '—' %></td>
+              <td><%= b.product_count %></td>
+              <td><%= b.sale_count %></td>
+              <td class="actions admin-actions">
+                <form method="post" action="/admin/businesses/<%= b.id %>/extend-trial" class="inline">
+                  <input name="months" type="number" min="1" value="1" class="tiny-input" title="Months">
+                  <button class="link-btn" type="submit">Extend trial</button>
+                </form>
+                <form method="post" action="/admin/businesses/<%= b.id %>/activate-premium" class="inline">
+                  <input name="months" type="number" min="1" value="1" class="tiny-input" title="Months">
+                  <button class="link-btn" type="submit">Activate premium</button>
+                </form>
+                <% if (b.plan !== 'free') { %>
+                  <form method="post" action="/admin/businesses/<%= b.id %>/downgrade" class="inline"
+                        onsubmit="return confirm('Downgrade to free plan?')">
+                    <button class="link-btn" type="submit">Downgrade</button>
+                  </form>
+                <% } %>
+                <% if (b.subscription_status !== 'cancelled') { %>
+                  <form method="post" action="/admin/businesses/<%= b.id %>/deactivate" class="inline"
+                        onsubmit="return confirm('Deactivate this business?')">
+                    <button class="link-btn" type="submit">Deactivate</button>
+                  </form>
+                <% } else { %>
+                  <form method="post" action="/admin/businesses/<%= b.id %>/reactivate" class="inline">
+                    <button class="link-btn" type="submit">Reactivate</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <h2 style="margin-top:2rem;">Recent feedback</h2>
+  <% if (!feedback || feedback.length === 0) { %>
+    <p class="muted">No feedback yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>When</th><th>Business</th><th>From</th><th>Message</th></tr></thead>
+        <tbody>
+          <% feedback.forEach(f => { %>
+            <tr>
+              <td><%= new Date(f.created_at).toLocaleString() %></td>
+              <td><%= f.business_name || '—' %></td>
+              <td><%= f.user_email || '—' %></td>
+              <td><%= f.message %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  </main>
+</body>
+</html>

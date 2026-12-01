@@ -1,0 +1,142 @@
+<%- include('../partials/header') %>
+<h1><%= product ? 'Edit product' : 'New product' %></h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form id="product-form"
+      method="post"
+      action="<%= product ? '/dashboard/products/' + product.id : '/dashboard/products' %>"
+      enctype="multipart/form-data"
+      class="form">
+  <label>Name
+    <input name="name" required value="<%= values.name || '' %>">
+  </label>
+
+  <label>Barcode (optional)
+    <input name="barcode" value="<%= values.barcode || '' %>"
+           placeholder="Scan or type the barcode">
+  </label>
+
+  <label>Category
+    <select name="category_id">
+      <option value="">Uncategorized</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c.id %>" <%= String(values.category_id || '') === String(c.id) ? 'selected' : '' %>>
+          <%= c.name %>
+        </option>
+      <% }) %>
+    </select>
+  </label>
+
+  <label>Selling price
+    <input name="price" type="number" step="0.01" min="0" required value="<%= values.price !== undefined ? values.price : '' %>">
+  </label>
+
+  <div id="cost-price-plain">
+    <label>Cost price (buying, per item)
+      <input name="cost_price" type="number" step="0.01" min="0"
+             value="<%= values.cost_price !== undefined ? values.cost_price : '0' %>">
+    </label>
+  </div>
+
+  <label class="checkbox">
+    <input type="checkbox" name="is_set" id="is_set"
+           <%= (values.is_set) ? 'checked' : '' %>>
+    This product is sold as a set/carton
+  </label>
+
+  <div id="plain-stock-block">
+    <% if (!product) { %>
+      <label>Initial stock quantity
+        <input name="stock_qty" type="number" min="0" value="<%= values.stock_qty || '0' %>">
+      </label>
+    <% } else { %>
+      <p class="muted">Current stock: <strong><%= product.stock_qty %></strong> —
+        <a href="/dashboard/inventory/<%= product.id %>/restock">Restock</a></p>
+    <% } %>
+  </div>
+
+  <div id="set-block" style="display:none;">
+    <% if (!product) { %>
+      <label>Number of sets
+        <input name="num_sets" type="number" min="0" value="<%= values.num_sets || '0' %>">
+      </label>
+    <% } else { %>
+      <p class="muted">
+        Set info: <strong><%= product.items_per_set || '—' %></strong> items per set ·
+        Set cost: <strong><%= product.set_cost ? Number(product.set_cost).toFixed(0) : '—' %></strong> ·
+        <a href="/dashboard/inventory/<%= product.id %>/restock">Restock in sets</a>
+      </p>
+    <% } %>
+    <label>Items per set
+      <input name="items_per_set" type="number" min="1" value="<%= values.items_per_set || product?.items_per_set || '1' %>">
+    </label>
+    <label>Buying cost per set
+      <input name="set_cost" type="number" step="0.01" min="0" value="<%= values.set_cost !== undefined ? values.set_cost : (product?.set_cost || '') %>">
+    </label>
+    <p class="muted" style="font-size:0.82rem;">
+      Cost per item = set cost ÷ items per set. This is what will show as the "buying price" on the sale page.
+    </p>
+  </div>
+
+  <label>Low stock threshold
+    <input name="low_stock_threshold" type="number" min="0" value="<%= values.low_stock_threshold !== undefined ? values.low_stock_threshold : '5' %>">
+  </label>
+
+  <label>Description (optional)
+    <textarea name="description" rows="3"><%= values.description || '' %></textarea>
+  </label>
+
+  <label>Product images (up to 6)
+    <input name="images" type="file" accept="image/*" multiple>
+  </label>
+
+  <% if (product && product.images && product.images.length > 0) { %>
+    <div class="existing-images">
+      <% product.images.forEach((img, idx) => { %>
+        <div class="existing-image">
+          <img src="<%= img.url %>" alt="" class="preview">
+          <% if (idx === 0) { %><span class="cover-tag">Cover</span><% } %>
+          <button type="submit"
+                  class="link-btn"
+                  form="delete-img-<%= img.id %>"
+                  onclick="return confirm('Delete this image?')">Delete</button>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <button type="submit" class="btn"><%= product ? 'Save changes' : 'Create product' %></button>
+</form>
+
+<% if (product && product.images && product.images.length > 0) { %>
+  <% product.images.forEach(img => { %>
+    <form id="delete-img-<%= img.id %>"
+          method="post"
+          action="/dashboard/products/<%= product.id %>/images/<%= img.id %>/delete"
+          style="display:none;"></form>
+  <% }) %>
+<% } %>
+
+<script>
+(function () {
+  var cb = document.getElementById('is_set');
+  var plain = document.getElementById('plain-stock-block');
+  var setBlock = document.getElementById('set-block');
+  var costPlain = document.getElementById('cost-price-plain');
+  function update() {
+    if (cb.checked) {
+      plain.style.display = 'none';
+      setBlock.style.display = '';
+      if (costPlain) costPlain.style.display = 'none';
+    } else {
+      plain.style.display = '';
+      setBlock.style.display = 'none';
+      if (costPlain) costPlain.style.display = '';
+    }
+  }
+  cb.addEventListener('change', update);
+  update();
+})();
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<h1>Categories</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<h2>Product categories</h2>
+<form method="post" action="/dashboard/categories/product" class="inline-form">
+  <input name="name" placeholder="New product category" required>
+  <button class="btn" type="submit">Add</button>
+</form>
+<div class="table-wrap">
+  <table class="table" data-filterable>
+    <thead><tr><th>Name</th><th>Products</th><th></th></tr></thead>
+    <tbody>
+      <% productCategories.forEach(c => { %>
+        <tr>
+          <td><%= c.name %></td>
+          <td><%= c.product_count %></td>
+          <td>
+            <form method="post" action="/dashboard/categories/product/<%= c.id %>/delete"
+                  class="inline" onsubmit="return confirm('Delete this category?')">
+              <button class="link-btn" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<h2>Expense categories</h2>
+<form method="post" action="/dashboard/categories/expense" class="inline-form">
+  <input name="name" placeholder="New expense category" required>
+  <button class="btn" type="submit">Add</button>
+</form>
+<div class="table-wrap">
+  <table class="table" data-filterable>
+    <thead><tr><th>Name</th><th></th></tr></thead>
+    <tbody>
+      <% expenseCategories.forEach(c => { %>
+        <tr>
+          <td><%= c.name %></td>
+          <td>
+            <form method="post" action="/dashboard/categories/expense/<%= c.id %>/delete"
+                  class="inline" onsubmit="return confirm('Delete this category?')">
+              <button class="link-btn" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>

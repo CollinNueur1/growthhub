@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+<h1>Restock: <%= product.name %></h1>
+<p class="muted">Category: <%= product.category_name || '—' %> ·
+  Current stock: <strong><%= product.stock_qty %></strong> ·
+  Current cost: <strong><%= Number(product.cost_price).toFixed(0) %></strong></p>
+
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form method="post" action="/dashboard/inventory/<%= product.id %>/restock" class="form">
+  <% if (product.is_set && product.items_per_set) { %>
+    <label>Number of sets to add
+      <input name="num_sets" type="number" min="1" required value="<%= values.num_sets || '' %>" autofocus>
+      <span class="muted" style="font-size:0.8rem;">
+        Each set = <%= product.items_per_set %> items. This adds <strong>num_sets × <%= product.items_per_set %></strong> to stock.
+      </span>
+    </label>
+    <label>Buying cost per set
+      <input name="set_cost" type="number" step="0.01" min="0"
+             value="<%= values.set_cost || Number(product.set_cost || 0).toFixed(2) %>">
+    </label>
+  <% } else { %>
+    <label>Quantity to add
+      <input name="qty" type="number" min="1" required value="<%= values.qty || '' %>" autofocus>
+    </label>
+    <label>Unit cost (buying price for this batch)
+      <input name="unit_cost" type="number" step="0.01" min="0"
+             value="<%= values.unit_cost || Number(product.cost_price).toFixed(2) %>">
+    </label>
+  <% } %>
+  <label class="checkbox">
+    <input type="checkbox" name="update_cost" checked>
+    Update product cost price to this batch's cost
+  </label>
+  <label>Note (optional)
+    <input name="note" value="<%= values.note || '' %>" placeholder="e.g. Supplier, invoice #">
+  </label>
+  <button type="submit">Add stock</button>
+  <a class="link-btn" href="/dashboard/inventory">Cancel</a>
+</form>
+
+<h2>Recent movements</h2>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Date</th><th>Type</th><th>Qty</th><th>Unit cost</th><th>Note</th></tr></thead>
+    <tbody>
+      <% movements.forEach(m => { %>
+        <tr>
+          <td><%= new Date(m.created_at).toLocaleString() %></td>
+          <td><%= m.type %></td>
+          <td><%= m.qty_change > 0 ? '+' : '' %><%= m.qty_change %></td>
+          <td><%= m.unit_cost != null ? Number(m.unit_cost).toFixed(0) : '—' %></td>
+          <td><%= m.note || '—' %></td>
+        </tr>
+      <% }) %>
+      <% if (movements.length === 0) { %>
+        <tr><td colspan="5" class="muted">No movements yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<div class="dashboard-head">
+  <div>
+    <h1>Sellers — <%= business.name %></h1>
+    <p class="muted">Create restricted staff logins that can record sales and their own expenses without seeing buying prices or profit.</p>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="post" action="/dashboard/sellers" class="form-inline" style="margin-bottom:1.5rem;">
+  <label>Seller email
+    <input type="email" name="email" required placeholder="seller@example.com">
+  </label>
+  <label>Password (min 6 chars)
+    <input type="password" name="password" required minlength="6" placeholder="••••••••">
+  </label>
+  <button type="submit" class="btn">Add seller</button>
+</form>
+
+<h2>Active sellers</h2>
+<% if (!sellers || sellers.length === 0) { %>
+  <p class="muted">No seller accounts created yet.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Created</th>
+          <th>Sales</th>
+          <th>Sales total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% sellers.forEach(s => { %>
+          <tr>
+            <td><%= s.email %></td>
+            <td><%= new Date(s.created_at).toLocaleDateString() %></td>
+            <td><%= s.stats ? s.stats.n : 0 %></td>
+            <td><%= s.stats ? Number(s.stats.total).toFixed(0) : '0' %></td>
+            <td>
+              <form method="post" action="/dashboard/sellers/<%= s.id %>/delete" class="inline" onsubmit="return confirm('Remove this seller account?');">
+                <button type="submit" class="link-btn">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

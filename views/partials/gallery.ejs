@@ -1,0 +1,60 @@
+<div id="gallery-modal" class="gallery-modal" hidden>
+  <button type="button" class="gallery-close" aria-label="Close">✕</button>
+  <button type="button" class="gallery-arrow gallery-prev" aria-label="Previous">‹</button>
+  <button type="button" class="gallery-arrow gallery-next" aria-label="Next">›</button>
+  <div class="gallery-stage">
+    <img id="gallery-main" alt="">
+  </div>
+  <div class="gallery-thumbs" id="gallery-thumbs"></div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById('gallery-modal');
+  if (!modal) return;
+  var main = document.getElementById('gallery-main');
+  var thumbs = document.getElementById('gallery-thumbs');
+  var urls = [];
+  var idx = 0;
+
+  function show(n) {
+    if (!urls.length) return;
+    idx = (n + urls.length) % urls.length;
+    main.src = urls[idx];
+    Array.prototype.forEach.call(thumbs.children, function (t, i) {
+      t.classList.toggle('active', i === idx);
+    });
+  }
+
+  window.openGallery = function (list, start) {
+    urls = list || [];
+    idx = start || 0;
+    thumbs.innerHTML = '';
+    urls.forEach(function (u, i) {
+      var img = document.createElement('img');
+      img.src = u;
+      img.addEventListener('click', function () { show(i); });
+      thumbs.appendChild(img);
+    });
+    show(idx);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
+
+  function close() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  modal.querySelector('.gallery-close').addEventListener('click', close);
+  modal.querySelector('.gallery-prev').addEventListener('click', function () { show(idx - 1); });
+  modal.querySelector('.gallery-next').addEventListener('click', function () { show(idx + 1); });
+  modal.addEventListener('click', function (e) { if (e.target === modal || e.target.classList.contains('gallery-stage')) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+})();
+</script>

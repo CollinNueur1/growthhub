@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : business.name %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/table-filters.js" defer></script>
+</head>
+<body class="plan-<%= (typeof storefrontBusiness !== 'undefined' && storefrontBusiness) ? storefrontBusiness.plan : 'public' %>">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">GrowthHub</a>
+      <nav>
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <a href="/dashboard">My dashboard</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="container">

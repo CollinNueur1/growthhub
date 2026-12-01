@@ -1,0 +1,68 @@
+<%- include('../partials/header') %>
+<div class="receipt-actions no-print">
+  <button type="button" class="btn" onclick="window.print()">Print receipt</button>
+  <a class="btn btn-secondary" href="/dashboard/sales/new">New sale</a>
+  <a class="btn btn-secondary" href="/dashboard/sales">All sales</a>
+</div>
+
+<div class="receipt">
+  <h2><%= business.name %></h2>
+  <% if (business.phone) { %><p class="muted">Phone: <%= business.phone %></p><% } %>
+  <% if (business.whatsapp) { %><p class="muted">WhatsApp: <%= business.whatsapp %></p><% } %>
+  <hr>
+  <p><strong>Receipt #<%= sale.id %></strong></p>
+  <p class="muted">Date: <%= new Date(sale.created_at).toLocaleString() %></p>
+  <p>Customer: <%= sale.customer_name || 'Walk-in customer' %><% if (sale.customer_phone) { %> (<%= sale.customer_phone %>)<% } %></p>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th class="right">Qty</th>
+        <th class="right">Price</th>
+        <th class="right">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% items.forEach(it => { %>
+        <tr>
+          <td><%= it.product_name_snapshot %></td>
+          <td class="right"><%= it.quantity %></td>
+          <td class="right"><%= Number(it.unit_price_snapshot).toFixed(0) %></td>
+          <td class="right"><%= Number(it.line_total).toFixed(0) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <table class="table totals-table">
+    <tbody>
+      <tr>
+        <td><strong>Total</strong></td>
+        <td class="right"><strong><%= Number(sale.total_amount).toFixed(0) %></strong></td>
+      </tr>
+      <tr>
+        <td>Paid</td>
+        <td class="right"><%= Number(paid).toFixed(0) %></td>
+      </tr>
+      <tr>
+        <td><strong>Balance</strong></td>
+        <td class="right"><strong><%= Number(balance).toFixed(0) %></strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <% if (items.some(it => it.discount_reason)) { %>
+    <hr>
+    <p class="muted">Notes:</p>
+    <ul class="muted" style="padding-left:1rem;margin:0;">
+      <% items.filter(it => it.discount_reason).forEach(it => { %>
+        <li><%= it.product_name_snapshot %> — <%= it.discount_reason %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <hr>
+  <p class="muted center">Thank you for your business!</p>
+</div>
+<%- include('../partials/footer') %>

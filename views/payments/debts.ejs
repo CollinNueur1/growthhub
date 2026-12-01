@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<h1>Debts</h1>
+<p class="muted"><%= openCount %> sale<%= openCount === 1 ? '' : 's' %> with an outstanding balance</p>
+
+<% if (debtors.length === 0) { %>
+  <p>Nothing owed. Nice.</p>
+<% } else { %>
+  <% debtors.forEach(g => { %>
+    <section class="debt-group">
+      <h2><%= g.label %> <span class="muted">&mdash; owes <%= g.total.toFixed(0) %></span></h2>
+      <table class="table" data-filterable>
+        <thead>
+          <tr><th>Date</th><th>Sale</th><th>Total</th><th>Paid</th><th>Balance</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% g.sales.forEach(s => { %>
+            <tr>
+              <td><%= new Date(s.created_at).toLocaleDateString() %></td>
+              <td>#<%= s.id %></td>
+              <td><%= Number(s.total_amount).toFixed(0) %></td>
+              <td><%= Number(s.paid).toFixed(0) %></td>
+              <td><strong><%= s.balance.toFixed(0) %></strong></td>
+              <td>
+                <a href="/dashboard/payments/<%= s.id %>/new">Record payment</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+  <% }) %>
+<% } %>
+<%- include('../partials/footer') %>

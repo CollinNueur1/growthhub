@@ -1,0 +1,104 @@
+<%- include('../partials/header') %>
+<h1>Products</h1>
+<p><a class="btn" href="/dashboard/products/new">+ Add product</a></p>
+
+<% if (products.length === 0) { %>
+  <p class="muted">No products yet. Add your first one.</p>
+<% } else { %>
+  <div class="product-grid">
+    <% products.forEach(p => { %>
+      <div class="product-tile<%= p.is_active ? '' : ' is-disabled' %>">
+        <div class="product-tile-img" data-slider>
+          <% if (p.images && p.images.length > 0) { %>
+            <% p.images.forEach((img, idx) => { %>
+              <img src="<%= img.url %>" alt="<%= p.name %>"
+                   class="slider-img<%= idx === 0 ? ' active' : '' %>"
+                   data-index="<%= idx %>">
+            <% }) %>
+            <% if (p.images.length > 1) { %>
+              <div class="slider-dots">
+                <% p.images.forEach((_, idx) => { %>
+                  <span class="dot<%= idx === 0 ? ' active' : '' %>" data-dot="<%= idx %>"></span>
+                <% }) %>
+              </div>
+            <% } %>
+          <% } else { %>
+            <div class="product-tile-img-placeholder">No image</div>
+          <% } %>
+        </div>
+        <div class="product-tile-body">
+          <div class="product-tile-main">
+            <div class="product-tile-info">
+              <h3 class="product-tile-name" title="<%= p.name %>"><%= p.name %></h3>
+              <p class="product-tile-price">UGX <%= Number(p.price).toFixed(0) %></p>
+            </div>
+            <div class="product-tile-actions-stack">
+              <a class="link-btn" href="/dashboard/products/<%= p.id %>/edit" title="Edit product" aria-label="Edit product">✏️</a>
+              <form method="post" action="/dashboard/products/<%= p.id %>/toggle" class="inline">
+                <button class="link-btn" type="submit" title="<%= p.is_active ? 'Hide' : 'Show' %>" aria-label="<%= p.is_active ? 'Hide' : 'Show' %>">
+                  <%= p.is_active ? '🙈' : '👁️' %>
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="product-tile-bottom">
+            <span class="product-tile-stock">
+              <%= p.stock_qty %> left<%= p.is_set && p.items_per_set ? ' · ' + Math.floor(p.stock_qty / p.items_per_set) + ' pack' + (Math.floor(p.stock_qty / p.items_per_set) === 1 ? '' : 's') + ' of ' + p.items_per_set : '' %>
+            </span>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<script>
+(function () {
+  var tiles = document.querySelectorAll('.product-tile');
+  tiles.forEach(function (tile) {
+    var el = tile.querySelector('[data-slider]');
+    if (!el) return;
+    var imgs = el.querySelectorAll('.slider-img');
+    if (imgs.length < 2) return;
+    var dots = el.querySelectorAll('.slider-dots .dot');
+    var idx = 0;
+    var timer = null;
+
+    function show(n) {
+      idx = (n + imgs.length) % imgs.length;
+      imgs.forEach(function (im, i) { im.classList.toggle('active', i === idx); });
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+    }
+
+    function startCycling() {
+      if (timer) return;
+      timer = setInterval(function () { show(idx + 1); }, 2500);
+    }
+
+    function stopCycling() {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = null;
+    }
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) startCycling();
+          else stopCycling();
+        });
+      }, { threshold: 0.25 });
+      observer.observe(tile);
+    } else {
+      startCycling();
+    }
+
+    el.addEventListener('click', function () {
+      var urls = Array.prototype.map.call(imgs, function (im) { return im.src; });
+      if (window.openGallery) window.openGallery(urls, idx);
+    });
+  });
+})();
+</script>
+<%- include('../partials/gallery') %>
+<%- include('../partials/footer') %>

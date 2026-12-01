@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : 'GrowthHub' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/table-filters.js" defer></script>
+</head>
+<body class="plan-<%= (typeof business !== 'undefined' && business) ? business.plan : (typeof storefrontBusiness !== 'undefined' && storefrontBusiness ? storefrontBusiness.plan : 'public') %><%= (typeof paused !== 'undefined' && paused) ? ' paused' : '' %>">
+<% if (typeof paused !== 'undefined' && paused) { %>
+  <div class="paused-banner">
+    Your account is paused — you can view data but cannot make changes.
+    <a href="/dashboard/paused">Details</a>
+  </div>
+<% } %>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">GrowthHub</a>
+      <nav id="main-nav">
+        <% if (currentUser) { %>
+          <% if (typeof isSeller !== 'undefined' && isSeller) { %>
+            <a href="/dashboard" class="nav-item">
+              <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+            </a>
+            <a href="/dashboard/sales/new" class="nav-item">
+              <span class="nav-icon">💰</span><span class="nav-label">New sale</span>
+            </a>
+            <a href="/dashboard/sales" class="nav-item">
+              <span class="nav-icon">💳</span><span class="nav-label">My sales</span>
+            </a>
+            <a href="/dashboard/expenses" class="nav-item">
+              <span class="nav-icon">💸</span><span class="nav-label">My expenses</span>
+            </a>
+          <% } else { %>
+            <a href="/dashboard" class="nav-item">
+              <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+            </a>
+            <a href="/dashboard/products" class="nav-item">
+              <span class="nav-icon">📦</span><span class="nav-label">Products</span>
+            </a>
+            <a href="/dashboard/categories" class="nav-item">
+              <span class="nav-icon">🗂️</span><span class="nav-label">Categories</span>
+            </a>
+            <a href="/dashboard/inventory" class="nav-item">
+              <span class="nav-icon">🏬</span><span class="nav-label">Inventory</span>
+            </a>
+            <a href="/dashboard/sales" class="nav-item">
+              <span class="nav-icon">💳</span><span class="nav-label">Sales</span>
+            </a>
+            <a href="/dashboard/orders" class="nav-item">
+              <span class="nav-icon">📥</span><span class="nav-label">Orders</span>
+            </a>
+            <a href="/dashboard/payments" class="nav-item">
+              <span class="nav-icon">🧾</span><span class="nav-label">Debts</span>
+            </a>
+            <a href="/dashboard/expenses" class="nav-item">
+              <span class="nav-icon">💸</span><span class="nav-label">Expenses</span>
+            </a>
+            <a href="/dashboard/reports" class="nav-item">
+              <span class="nav-icon">📊</span><span class="nav-label">Reports</span>
+            </a>
+            <% if (typeof business !== 'undefined' && business && planLimits && planLimits.sellers) { %>
+              <a href="/dashboard/sellers" class="nav-item">
+                <span class="nav-icon">👥</span><span class="nav-label">Sellers</span>
+              </a>
+            <% } %>
+            <% if (typeof business !== 'undefined' && business) { %>
+              <a href="/dashboard/billing" class="nav-item">
+                <span class="nav-icon">⭐</span><span class="nav-label">Plan</span>
+              </a>
+            <% } %>
+          <% } %>
+          <form method="post" action="/logout" class="inline nav-item nav-logout">
+            <button type="submit" class="link-btn">
+              <span class="nav-icon">🚪</span><span class="nav-label">Log out</span>
+            </button>
+          </form>
+        <% } else { %>
+          <a href="/login" class="nav-item">
+            <span class="nav-icon">🔑</span><span class="nav-label">Log in</span>
+          </a>
+          <a href="/register" class="nav-item">
+            <span class="nav-icon">✨</span><span class="nav-label">Register</span>
+          </a>
+        <% } %>
+        <span id="live-clock" class="live-clock" title="Current time"></span>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+
+<% if (typeof currentUser !== 'undefined' && currentUser) { %>
+  <button type="button" id="feedback-open" class="feedback-fab" title="Send feedback">💬 Feedback</button>
+
+  <div id="feedback-modal" class="feedback-modal" hidden>
+    <div class="feedback-dialog">
+      <h3>Send feedback</h3>
+      <p class="muted">Tell us what you'd like improved, or any idea you have.</p>
+      <form method="post" action="/dashboard/feedback">
+        <textarea name="message" rows="4" required placeholder="Your suggestion…"></textarea>
+        <div class="feedback-actions">
+          <button type="submit" class="btn">Send</button>
+          <button type="button" id="feedback-cancel" class="link-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var open = document.getElementById('feedback-open');
+      var modal = document.getElementById('feedback-modal');
+      var cancel = document.getElementById('feedback-cancel');
+      if (!open || !modal) return;
+      open.addEventListener('click', function () { modal.hidden = false; });
+      cancel.addEventListener('click', function () { modal.hidden = true; });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.hidden = true; });
+
+      // Show a toast if ?feedback=thanks or ?feedback=empty
+      var params = new URLSearchParams(window.location.search);
+      var flag = params.get('feedback');
+      if (flag === 'thanks' || flag === 'empty') {
+        var toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = flag === 'thanks' ? 'Thanks for your feedback!' : 'Please write something before sending.';
+        document.body.appendChild(toast);
+        setTimeout(function () { toast.classList.add('toast-hide'); }, 2400);
+        setTimeout(function () { toast.remove(); }, 3000);
+      }
+    })();
+  </script>
+<% } %>
+
+<script>
+  (function () {
+    var el = document.getElementById('live-clock');
+    if (!el) return;
+    function tick() {
+      var d = new Date();
+      var hh = String(d.getHours()).padStart(2, '0');
+      var mm = String(d.getMinutes()).padStart(2, '0');
+      el.textContent = '🕒 ' + hh + ':' + mm;
+    }
+    tick();
+    setInterval(tick, 30000);
+  })();
+</script>

@@ -1,0 +1,152 @@
+<%- include('../partials/header') %>
+<h1>Reports</h1>
+
+<form method="get" action="/dashboard/reports" class="inline-form">
+  <label>From <input type="date" name="from" value="<%= from %>"></label>
+  <label>To <input type="date" name="to" value="<%= to %>"></label>
+  <button class="btn" type="submit">Generate</button>
+  <a class="btn btn-secondary"
+     href="/dashboard/reports/export.csv?from=<%= from %>&to=<%= to %>">Download CSV</a>
+  <button type="button" class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
+</form>
+
+<h2>Performance overview</h2>
+<div class="stats">
+  <div class="stat"><span class="label">Revenue (sales)</span><span class="value"><%= salesTotal.toFixed(0) %></span><span class="muted"><%= salesCount %> sale<%= salesCount === 1 ? '' : 's' %></span></div>
+  <div class="stat"><span class="label">Profit (from sales)</span><span class="value"><%= profit.toFixed(0) %></span><span class="muted">selling − buying, per line</span></div>
+  <div class="stat"><span class="label">Expenses</span><span class="value"><%= expensesTotal.toFixed(0) %></span><span class="muted"><%= expensesCount %> entr<%= expensesCount === 1 ? 'y' : 'ies' %></span></div>
+  <div class="stat"><span class="label">Cash available</span><span class="value"><%= cashAvailable.toFixed(0) %></span><span class="muted">payments − expenses</span></div>
+  <div class="stat"><span class="label">Money in debts</span><span class="value"><%= outstandingTotal.toFixed(0) %></span><span class="muted"><%= outstandingCount %> open sale<%= outstandingCount === 1 ? '' : 's' %> (all time)</span></div>
+  <div class="stat"><span class="label">Net profit</span><span class="value"><%= netProfit.toFixed(0) %></span><span class="muted">profit − expenses</span></div>
+</div>
+
+<h2>Payments received by method</h2>
+<% if (paymentsByMethod.length === 0) { %>
+  <p class="muted">No payments in this period.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table" data-filterable>
+      <thead><tr><th data-filter="true">Method</th><th>Total</th></tr></thead>
+      <tbody>
+        <% paymentsByMethod.forEach(r => { %>
+          <tr><td><%= r.method.replace('_', ' ') %></td><td><%= Number(r.total).toFixed(0) %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<h2>Category performance</h2>
+<% if (premium) { %>
+  <% if (categoryPerf.length === 0) { %>
+    <p class="muted">No sales in this period.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table" data-filterable>
+        <thead><tr><th data-filter="true">Category</th><th>Qty sold</th><th>Revenue</th><th>Profit</th></tr></thead>
+        <tbody>
+          <% categoryPerf.forEach(r => { %>
+            <tr>
+              <td><%= r.category %></td>
+              <td><%= r.qty %></td>
+              <td><%= Number(r.revenue).toFixed(0) %></td>
+              <td><%= Number(r.profit).toFixed(0) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+<% } else { %>
+  <p class="muted">Upgrade to see this section. <a href="/dashboard/billing">Upgrade</a></p>
+<% } %>
+
+<h2>Category stock summary</h2>
+<% if (categoryStock.length === 0) { %>
+  <p class="muted">No products yet.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table" data-filterable>
+      <thead><tr><th data-filter="true">Category</th><th>Products</th><th>Stock left</th></tr></thead>
+      <tbody>
+        <% categoryStock.forEach(r => { %>
+          <tr>
+            <td><%= r.category %></td>
+            <td><%= r.products %></td>
+            <td><%= r.stock_left %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<h2>Expenses breakdown</h2>
+<% if (expensesByCategory.length === 0) { %>
+  <p class="muted">No expenses in this period.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table" data-filterable>
+      <thead><tr><th data-filter="true">Category</th><th>Count</th><th>Total</th></tr></thead>
+      <tbody>
+        <% expensesByCategory.forEach(r => { %>
+          <tr>
+            <td><%= r.category %></td>
+            <td><%= r.n %></td>
+            <td><%= Number(r.total).toFixed(0) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<h2>Top products</h2>
+<% if (topProducts.length === 0) { %>
+  <p class="muted">No product sales in this period.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table" data-filterable>
+      <thead><tr><th data-filter="true">Product</th><th>Qty</th><th>Revenue</th><th>Profit</th></tr></thead>
+      <tbody>
+        <% topProducts.forEach(r => { %>
+          <tr>
+            <td><%= r.name %></td>
+            <td><%= r.qty %></td>
+            <td><%= Number(r.revenue).toFixed(0) %></td>
+            <td><%= Number(r.profit).toFixed(0) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<h2>Stock purchases</h2>
+<% if (premium) { %>
+  <% if (stockPurchases.length === 0) { %>
+    <p class="muted">No stock added in this period.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table" data-filterable>
+        <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Unit cost</th><th>Note</th></tr></thead>
+        <tbody>
+          <% stockPurchases.forEach(r => { %>
+            <tr>
+              <td><%= new Date(r.created_at).toLocaleDateString() %></td>
+              <td><%= r.product_name %></td>
+              <td><%= r.type %></td>
+              <td><%= r.qty_change %></td>
+              <td><%= r.unit_cost != null ? Number(r.unit_cost).toFixed(0) : '—' %></td>
+              <td><%= r.note || '—' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+<% } else { %>
+  <p class="muted">Upgrade to see this section. <a href="/dashboard/billing">Upgrade</a></p>
+<% } %>
+
+<%- include('../partials/footer') %>

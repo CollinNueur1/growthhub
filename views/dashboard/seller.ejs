@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="dashboard-head">
+  <div>
+    <h1><%= business.name %> — Seller</h1>
+    <p class="muted">You're logged in as a seller.</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <span class="label">Today's sales (yours)</span>
+    <span class="value"><%= todayTotal.toFixed(0) %></span>
+    <span class="muted"><%= todayCount %> sale<%= todayCount === 1 ? '' : 's' %></span>
+  </div>
+</div>
+
+<p class="quick-actions">
+  <a class="btn" href="/dashboard/sales/new">New sale</a>
+  <a class="btn" href="/dashboard/sales">My sales</a>
+  <a class="btn" href="/dashboard/expenses">My expenses</a>
+</p>
+
+<h2>Recent sales (yours)</h2>
+<% if (recentSales.length === 0) { %>
+  <p class="muted">No sales yet. <a href="/dashboard/sales/new">Record your first sale</a>.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% recentSales.forEach(s => { %>
+          <tr>
+            <td><%= new Date(s.created_at).toLocaleString() %></td>
+            <td><%= s.is_walk_in ? 'Walk-in' : (s.customer_name || '—') %></td>
+            <td><%= Number(s.total_amount).toFixed(0) %></td>
+            <td><%= Number(s.paid).toFixed(0) %></td>
+            <td><%= s.balance > 0 ? s.balance.toFixed(0) : '0' %></td>
+            <td><a href="/dashboard/sales/<%= s.id %>/receipt">Receipt</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

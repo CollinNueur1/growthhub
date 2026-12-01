@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<h1>Create an account</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form method="post" action="/register" class="form">
+  <label>Email <input type="email" name="email" required autofocus></label>
+  <label>Password <input type="password" name="password" minlength="6" required></label>
+  <button type="submit">Register</button>
+</form>
+<p>Already registered? <a href="/login">Log in</a></p>
+<%- include('../partials/footer') %>

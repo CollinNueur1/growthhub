@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrowthHub — Business management for small businesses</title>
+  <meta name="description" content="GrowthHub helps small businesses in Uganda manage sales, stock, debts, expenses and reports — and gives them a free online storefront.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="landing">
+
+  <header class="landing-topbar">
+    <div class="landing-inner">
+      <a href="/" class="landing-brand">GrowthHub</a>
+      <nav class="landing-nav">
+        <% if (currentUser) { %>
+          <a href="/dashboard" class="landing-link">Dashboard</a>
+        <% } else { %>
+          <a href="/login" class="landing-link">Log in</a>
+          <a href="/register" class="landing-cta">Start free trial</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="landing-hero">
+    <div class="landing-inner hero-grid">
+      <div class="hero-text">
+        <span class="hero-tag">Built for small businesses</span>
+        <h1 class="hero-title">
+          Run your business.<br>
+          Grow your sales.
+        </h1>
+        <p class="hero-sub">
+          GrowthHub is a simple business management platform for small and medium-sized
+          businesses in Uganda. Track sales, stock, debts, expenses and reports in one place —
+          and get a free public storefront where customers can find you on WhatsApp.
+        </p>
+        <div class="hero-actions">
+          <% if (currentUser) { %>
+            <a class="landing-btn landing-btn-primary" href="/dashboard">Go to dashboard</a>
+          <% } else { %>
+            <a class="landing-btn landing-btn-primary" href="/register">Start 30-day free trial</a>
+            <a class="landing-btn landing-btn-ghost" href="/login">I already have an account</a>
+          <% } %>
+        </div>
+        <p class="hero-note">No card required · Free plan available after trial</p>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hero-card-row">
+          <span>Today's sales</span>
+          <strong>UGX 184,000</strong>
+        </div>
+        <div class="hero-card-row">
+          <span>Outstanding debts</span>
+          <strong>UGX 62,500</strong>
+        </div>
+        <div class="hero-card-row">
+          <span>Low stock</span>
+          <strong>3 items</strong>
+        </div>
+        <div class="hero-card-divider"></div>
+        <div class="hero-card-row small">
+          <span>Net profit this month</span>
+          <strong>UGX 412,000</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL PROOF -->
+  <section class="landing-proof">
+    <div class="landing-inner proof-grid">
+      <div><strong><%= businessCount %></strong><span>business<%= businessCount === 1 ? '' : 'es' %></span></div>
+      <div><strong><%= productCount %></strong><span>products listed</span></div>
+      <div><strong><%= saleCount %></strong><span>sales recorded</span></div>
+    </div>
+  </section>
+
+  <!-- WHAT IT DOES -->
+  <section class="landing-section">
+    <div class="landing-inner">
+      <h2 class="section-title">Everything in one place</h2>
+      <p class="section-sub">Stop juggling notebooks, spreadsheets and memory. GrowthHub keeps it all together.</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">💳</div>
+          <h3>Point of Sale</h3>
+          <p>Record multi-item sales, print receipts, and take full or partial payments on the spot.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📦</div>
+          <h3>Inventory</h3>
+          <p>Add products once, restock with one click, and see exactly what's selling and what's not.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧾</div>
+          <h3>Debt tracking</h3>
+          <p>See who owes you what, with a live balance on every sale. No more forgotten customers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💸</div>
+          <h3>Expenses</h3>
+          <p>Record expenses by category so you always know where the money went.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Reports</h3>
+          <p>Revenue, profit, cash available, top products, category performance — all on one page.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Public storefront</h3>
+          <p>A shareable link customers can open to see your products and reach you on WhatsApp.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section class="landing-section landing-muted">
+    <div class="landing-inner">
+      <h2 class="section-title">Built for businesses like yours</h2>
+      <p class="section-sub">
+        Whether you sell chapati on the roadside, run a hardware shop, or manage a small grocery —
+        GrowthHub adapts to how you work.
+      </p>
+      <div class="audience-grid">
+        <div class="audience"><span>🛒</span> Retail shops</div>
+        <div class="audience"><span>🍔</span> Food &amp; drinks</div>
+        <div class="audience"><span>🔧</span> Hardware</div>
+        <div class="audience"><span>👕</span> Fashion &amp; clothing</div>
+        <div class="audience"><span>💊</span> Pharmacies</div>
+        <div class="audience"><span>✂️</span> Services</div>
+        <div class="audience"><span>📱</span> Electronics</div>
+        <div class="audience"><span>🌾</span> Agribusiness</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="landing-section">
+    <div class="landing-inner">
+      <h2 class="section-title">Simple pricing</h2>
+      <p class="section-sub">Start free. Upgrade when you're ready.</p>
+
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <h3>Free</h3>
+          <p class="price-line"><strong>UGX 0</strong> / forever</p>
+          <ul>
+            <li>Up to 20 products</li>
+            <li>Point of sale &amp; receipts</li>
+            <li>Debt tracking</li>
+            <li>Basic reports</li>
+            <li>Public storefront</li>
+          </ul>
+          <a class="landing-btn landing-btn-ghost" href="/register">Get started</a>
+        </div>
+        <div class="pricing-card pricing-featured">
+          <div class="badge">Start here</div>
+          <h3>Trial</h3>
+          <p class="price-line"><strong>30 days free</strong> · all features</p>
+          <ul>
+            <li>Unlimited products</li>
+            <li>Inventory &amp; restocking history</li>
+            <li>Advanced reports &amp; CSV export</li>
+            <li>Category performance</li>
+            <li>Everything in Free</li>
+          </ul>
+          <a class="landing-btn landing-btn-primary" href="/register">Start free trial</a>
+        </div>
+        <div class="pricing-card">
+          <h3>Premium</h3>
+          <p class="price-line"><strong>UGX [your price]</strong> / month</p>
+          <ul>
+            <li>Everything in Trial</li>
+            <li>Continued full access after trial</li>
+            <li>Priority support</li>
+            <li>Early access to new features</li>
+          </ul>
+          <a class="landing-btn landing-btn-ghost" href="/register">Start, then upgrade</a>
+        </div>
+      </div>
+      <p class="pricing-note">
+        Pricing is set in <code>views/home.ejs</code> — replace the placeholder to reflect your real premium price.
+      </p>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="landing-final">
+    <div class="landing-inner landing-final-inner">
+      <h2>Ready to run your business better?</h2>
+      <p>Join the businesses already using GrowthHub.</p>
+      <% if (!currentUser) { %>
+        <a class="landing-btn landing-btn-primary" href="/register">Start your free 30-day trial</a>
+      <% } else { %>
+        <a class="landing-btn landing-btn-primary" href="/dashboard">Go to dashboard</a>
+      <% } %>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="landing-inner">
+      <p>© <%= new Date().getFullYear() %> GrowthHub · <a href="/login">Log in</a> · <a href="/register">Register</a></p>
+    </div>
+  </footer>
+
+</body>
+</html>

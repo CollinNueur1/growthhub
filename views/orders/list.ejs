@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<h1>Orders</h1>
+<% if (notice) { %><p class="success"><%= notice %></p><% } %>
+
+<% if (orders.length === 0) { %>
+  <p class="muted">No orders yet. Share your storefront link to start receiving orders.</p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table" data-filterable>
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Customer</th>
+          <th data-filter="true">Status</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td><%= new Date(o.created_at).toLocaleString() %></td>
+            <td><%= o.customer_name %><br><span class="muted"><%= o.customer_phone %></span></td>
+            <td><span class="status status-<%= o.status === 'new' ? 'low' : (o.status === 'fulfilled' ? 'in' : (o.status === 'cancelled' ? 'out' : 'low')) %>"><%= o.status %></span></td>
+            <td><%= o.item_count %></td>
+            <td>UGX <%= Number(o.total).toFixed(0) %></td>
+            <td><a href="/dashboard/orders/<%= o.id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

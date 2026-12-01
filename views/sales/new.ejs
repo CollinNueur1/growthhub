@@ -1,0 +1,405 @@
+<%- include('../partials/header') %>
+<h1>New sale</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form id="sale-form" method="post" action="/dashboard/sales">
+  <div class="pos-layout">
+
+    <div class="pos-products">
+      <div class="pos-filters">
+        <input id="pos-search" placeholder="Search products…" autocomplete="off">
+        <select id="pos-category">
+          <option value="">All categories</option>
+          <% categories.forEach(c => { %>
+            <option value="<%= c.id %>"><%= c.name %></option>
+          <% }) %>
+        </select>
+        <input id="pos-barcode" placeholder="Scan or type barcode…" autocomplete="off" inputmode="text">
+      </div>
+
+      <div class="grid" id="product-grid">
+        <% products.forEach(p => { %>
+          <button type="button" class="card product-card"
+                  data-id="<%= p.id %>"
+                  data-name="<%= p.name %>"
+                  data-price="<%= p.price %>"
+                  data-cost="<%= p.cost_price != null ? p.cost_price : '' %>"
+                  data-stock="<%= p.stock_qty %>"
+                  data-category="<%= p.category_id || '' %>"
+                  <%= p.stock_qty <= 0 ? 'disabled' : '' %>>
+            <% if (p.image_url) { %>
+              <img src="<%= p.image_url %>" alt="" class="card-img">
+            <% } else { %>
+              <div class="card-img card-img-placeholder"></div>
+            <% } %>
+            <h3><%= p.name %></h3>
+            <p class="price"><%= Number(p.price).toFixed(0) %></p>
+            <p class="muted"><%= p.stock_qty > 0 ? 'Stock: ' + p.stock_qty : 'Out of stock' %></p>
+          </button>
+        <% }) %>
+        <% if (products.length === 0) { %>
+          <p class="muted">No products yet. <a href="/dashboard/products/new">Add one</a>.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <aside class="pos-cart">
+      <h2>Cart</h2>
+
+      <div class="pos-customer">
+        <label class="checkbox">
+          <input type="checkbox" id="walk-in" name="is_walk_in">
+          Walk-in customer
+        </label>
+        <div id="customer-fields">
+          <input name="customer_name" placeholder="Customer name">
+          <input name="customer_phone" placeholder="Customer phone">
+        </div>
+      </div>
+
+      <div id="cart-empty" class="muted">Cart is empty. Click a product to add.</div>
+      <div id="cart-items"></div>
+
+      <div class="pos-totals">
+        <div class="row"><span>Items</span><span id="sum-items">0</span></div>
+        <div class="row"><span>Market total</span><span id="sum-market">0</span></div>
+        <div class="row"><span>Discount</span><span id="sum-discount">0</span></div>
+        <div class="row strong"><span>Expected total</span><span id="sum-expected">0</span></div>
+        <% if (!(typeof isSeller !== 'undefined' && isSeller)) { %>
+          <div class="row"><span>Expected profit</span><span id="sum-profit">0</span></div>
+          <div class="row"><span>Market profit</span><span id="sum-market-profit">0</span></div>
+        <% } %>
+      </div>
+
+      <div class="pos-payment">
+        <h3>Payment</h3>
+        <label>Amount paid
+          <input id="amount-paid" name="amount_paid" type="number" step="0.01" min="0" value="0" inputmode="decimal">
+        </label>
+        <label>Method
+          <select name="method">
+            <option value="cash">Cash</option>
+            <option value="mobile_money">Mobile money</option>
+            <option value="bank">Bank</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Payment note (optional)
+          <input name="payment_note" placeholder="e.g. part payment, will pay balance Friday">
+        </label>
+        <div class="pos-totals" style="margin-top:0.5rem;">
+          <div class="row"><span>Balance after this payment</span><span id="sum-balance">0</span></div>
+        </div>
+      </div>
+
+      <div class="pos-actions">
+        <button type="submit" class="btn">Complete sale &amp; print receipt</button>
+        <button type="button" id="clear-cart" class="link-btn">Clear cart</button>
+      </div>
+    </aside>
+  </div>
+
+  <input type="hidden" name="items" id="items-input">
+</form>
+
+<script>
+  window.__IS_SELLER__ = <%= (typeof isSeller !== 'undefined' && isSeller) ? 'true' : 'false' %>;
+</script>
+
+<script>
+(function () {
+  var isSeller = Boolean(window.__IS_SELLER__);
+  var products = window.__PRODUCTS__ || <%- JSON.stringify(products.map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    cost: (typeof isSeller !== 'undefined' && isSeller) ? null : Number(p.cost_price || 0),
+    stock: Number(p.stock_qty || 0),
+    category: p.category_id,
+    barcode: p.barcode
+  }))) %>;
+
+  window.__PRODUCTS_BY_BARCODE__ = {};
+  products.forEach(function (p) { if (p.barcode) window.__PRODUCTS_BY_BARCODE__[p.barcode] = p; });
+
+  var cart = []; // {product_id, name, cost, listPrice, unitPrice, quantity, reason}
+  var $ = function (id) { return document.getElementById(id); };
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function minAllowedPrice(item) {
+    if (isSeller || item.cost == null || !isFinite(item.cost)) return 0;
+    return Math.max(0, Number(item.cost));
+  }
+
+  var itemsEl = $('items-input');
+  var cartItemsEl = $('cart-items');
+  var cartEmptyEl = $('cart-empty');
+
+  var walkIn = $('walk-in');
+  var customerFields = $('customer-fields');
+  walkIn.addEventListener('change', function () {
+    customerFields.style.display = walkIn.checked ? 'none' : '';
+  });
+
+  // ---- filtering ----
+  var searchEl = $('pos-search');
+  var catEl = $('pos-category');
+  function applyFilter() {
+    var q = searchEl.value.toLowerCase().trim();
+    var cat = catEl.value;
+    Array.prototype.forEach.call(document.querySelectorAll('.product-card'), function (card) {
+      var name = (card.getAttribute('data-name') || '').toLowerCase();
+      var cid = card.getAttribute('data-category');
+      var okName = !q || name.indexOf(q) !== -1;
+      var okCat = !cat || cid === cat;
+      card.style.display = okName && okCat ? '' : 'none';
+    });
+  }
+  searchEl.addEventListener('input', applyFilter);
+  catEl.addEventListener('change', applyFilter);
+
+  function addProductToCart(p) {
+    var existing = cart.find(function (it) { return it.product_id === p.id; });
+    var stock = Number(p.stock || 0);
+    var nextQty = (existing ? existing.quantity : 0) + 1;
+    if (nextQty > stock) { alert('Not enough stock.'); return; }
+    if (existing) {
+      existing.quantity = nextQty;
+    } else {
+      cart.push({
+        product_id: p.id,
+        name: p.name,
+        cost: p.cost,
+        listPrice: Number(p.price || 0),
+        unitPrice: Number(p.price || 0),
+        quantity: 1,
+        reason: ''
+      });
+    }
+    render();
+  }
+
+  // ---- add to cart ----
+  document.querySelectorAll('.product-card').forEach(function (card) {
+    card.addEventListener('click', function () {
+      if (card.disabled) return;
+      var id = Number(card.getAttribute('data-id'));
+      var p = products.find(function (x) { return x.id === id; });
+      if (p) addProductToCart(p);
+    });
+  });
+
+  // ---- barcode entry ----
+  var barcodeEl = $('pos-barcode');
+
+  function findProductByBarcode(code) {
+    code = (code || '').trim();
+    if (!code) return null;
+    return window.__PRODUCTS_BY_BARCODE__[code] || null;
+  }
+
+  if (barcodeEl) {
+    barcodeEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var p = findProductByBarcode(barcodeEl.value);
+        if (p) { addProductToCart(p); barcodeEl.value = ''; }
+        else { alert('No product found for barcode: ' + barcodeEl.value); barcodeEl.value = ''; }
+      }
+    });
+    barcodeEl.focus();
+  }
+
+  function syncItemsInput() {
+    itemsEl.value = JSON.stringify(cart.map(function (it) {
+      return {
+        product_id: it.product_id,
+        quantity: it.quantity || 0,
+        unit_price: it.unitPrice || 0,
+        reason: it.reason || ''
+      };
+    }));
+  }
+
+  function recalcTotals() {
+    var sumItems = 0, sumMarket = 0, sumExpected = 0, sumCost = 0, sumMarketProfit = 0;
+
+    cart.forEach(function (it) {
+      var q = it.quantity || 0;
+      var u = it.unitPrice || 0;
+      var c = it.cost != null && isFinite(it.cost) ? Number(it.cost) : 0;
+      sumItems += q;
+      sumMarket += it.listPrice * q;
+      sumExpected += u * q;
+      sumCost += c * q;
+      sumMarketProfit += (it.listPrice - c) * q;
+    });
+
+    var discount = sumMarket - sumExpected;
+    $('sum-items').textContent = sumItems;
+    $('sum-market').textContent = sumMarket.toFixed(0);
+    $('sum-discount').textContent = discount.toFixed(0);
+    $('sum-expected').textContent = sumExpected.toFixed(0);
+
+    var profitEl = document.getElementById('sum-profit');
+    if (profitEl) profitEl.textContent = (sumExpected - sumCost).toFixed(0);
+    var marketProfitEl = document.getElementById('sum-market-profit');
+    if (marketProfitEl) marketProfitEl.textContent = sumMarketProfit.toFixed(0);
+
+    var amountEl = document.getElementById('amount-paid');
+    if (amountEl) {
+      if (!amountEl.dataset.touched) {
+        amountEl.value = sumExpected.toFixed(2);
+      }
+      var expected = sumExpected;
+      var paid = Number(amountEl.value) || 0;
+      var balanceAfter = Math.max(0, expected - paid);
+      var balEl = document.getElementById('sum-balance');
+      if (balEl) balEl.textContent = balanceAfter.toFixed(0);
+    }
+
+    syncItemsInput();
+  }
+
+  // ---- render cart ----
+  function render() {
+    cartItemsEl.innerHTML = '';
+
+    cart.forEach(function (it, idx) {
+      var lineTotal = ((it.unitPrice || 0) * (it.quantity || 0)).toFixed(0);
+      var meta = 'Market price: ' + it.listPrice.toFixed(0);
+      if (!isSeller && it.cost != null && isFinite(it.cost)) {
+        meta = 'Buying price: ' + Number(it.cost).toFixed(0) + ' · ' + meta;
+      }
+      var floor = minAllowedPrice(it);
+      var priceMinAttr = isSeller ? ' min="0"' : ' min="' + floor + '"';
+      var div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML =
+        '<div class="cart-item-head"><strong>' + escapeHtml(it.name) + '</strong>' +
+        '<button type="button" class="link-btn" data-remove="' + idx + '">remove</button></div>' +
+        '<div class="cart-item-row">' +
+          '<label>Qty <input type="number" min="1" value="' + (it.quantity || '') + '" data-qty="' + idx + '"></label>' +
+          '<label>Selling price <input type="number"' + priceMinAttr + ' step="0.01" value="' + (it.unitPrice || '') + '" data-price="' + idx + '"></label>' +
+        '</div>' +
+        '<div class="cart-item-row">' +
+          '<span class="muted">' + escapeHtml(meta) + '</span>' +
+        '</div>' +
+        '<div class="cart-item-row">' +
+          '<input class="reason" placeholder="Reason for price (optional)" data-reason="' + idx + '" value="' + escapeHtml(it.reason || '') + '">' +
+          '<span class="line-total">= ' + lineTotal + '</span>' +
+        '</div>';
+      cartItemsEl.appendChild(div);
+    });
+
+    cartEmptyEl.style.display = cart.length === 0 ? '' : 'none';
+    recalcTotals();
+  }
+
+  // ---- cart edits (no render or field overwrite on input) ----
+  cartItemsEl.addEventListener('input', function (e) {
+    var idx;
+    if (e.target.matches('[data-qty]')) {
+      idx = Number(e.target.getAttribute('data-qty'));
+      var raw = e.target.value;
+      cart[idx].quantity = raw === '' ? 0 : (parseInt(raw, 10) || 0);
+      recalcTotals();
+    } else if (e.target.matches('[data-price]')) {
+      idx = Number(e.target.getAttribute('data-price'));
+      var rawP = e.target.value;
+      var v = rawP === '' ? 0 : Number(rawP);
+      cart[idx].unitPrice = isFinite(v) ? v : 0;
+      recalcTotals();
+    } else if (e.target.matches('[data-reason]')) {
+      idx = Number(e.target.getAttribute('data-reason'));
+      cart[idx].reason = e.target.value;
+      syncItemsInput();
+    }
+  });
+
+  // ---- clamp on blur only ----
+  cartItemsEl.addEventListener('blur', function (e) {
+    var idx;
+    if (e.target.matches('[data-qty]')) {
+      idx = Number(e.target.getAttribute('data-qty'));
+      var prod = products.find(function (p) { return p.id === cart[idx].product_id; });
+      var stock = prod ? Number(prod.stock || 0) : Infinity;
+      var q = parseInt(e.target.value, 10);
+      if (!q || q < 1) q = 1;
+      if (q > stock) q = stock;
+      e.target.value = q;
+      cart[idx].quantity = q;
+      recalcTotals();
+    } else if (e.target.matches('[data-price]')) {
+      idx = Number(e.target.getAttribute('data-price'));
+      var floor = minAllowedPrice(cart[idx]);
+      var v = Number(e.target.value);
+      if (!isFinite(v) || v < floor) v = floor;
+      e.target.value = v;
+      cart[idx].unitPrice = v;
+      recalcTotals();
+    }
+  }, true);
+
+  cartItemsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    cart.splice(Number(btn.getAttribute('data-remove')), 1);
+    render();
+  });
+
+  var amountEl = document.getElementById('amount-paid');
+  if (amountEl) {
+    amountEl.addEventListener('input', function () {
+      amountEl.dataset.touched = '1';
+      var expected = 0;
+      cart.forEach(function (it) { expected += (it.unitPrice || 0) * (it.quantity || 0); });
+      var v = Number(amountEl.value) || 0;
+      var balEl = document.getElementById('sum-balance');
+      if (balEl) balEl.textContent = Math.max(0, expected - v).toFixed(0);
+    });
+    amountEl.addEventListener('blur', function () {
+      var expected = 0;
+      cart.forEach(function (it) { expected += (it.unitPrice || 0) * (it.quantity || 0); });
+      var v = Number(amountEl.value) || 0;
+      if (v < 0) v = 0;
+      if (v > expected) v = expected;
+      amountEl.value = v.toFixed(2);
+      var balEl = document.getElementById('sum-balance');
+      if (balEl) balEl.textContent = Math.max(0, expected - v).toFixed(0);
+    });
+  }
+
+  $('clear-cart').addEventListener('click', function () {
+    if (cart.length && !confirm('Clear the cart?')) return;
+    cart = [];
+    if (amountEl) delete amountEl.dataset.touched;
+    render();
+  });
+
+  document.getElementById('sale-form').addEventListener('submit', function (e) {
+    if (cart.length === 0) {
+      e.preventDefault();
+      alert('Add at least one item to the sale.');
+      return;
+    }
+    cart.forEach(function (it) {
+      var floor = minAllowedPrice(it);
+      if (!it.quantity || it.quantity < 1) it.quantity = 1;
+      if (!isFinite(it.unitPrice) || it.unitPrice < floor) it.unitPrice = floor;
+    });
+    syncItemsInput();
+  });
+
+  render();
+})();
+</script>
+<%- include('../partials/footer') %>

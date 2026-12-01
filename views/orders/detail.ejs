@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+<p><a class="link-btn" href="/dashboard/orders">← Back to orders</a></p>
+<h1>Order #<%= order.id %></h1>
+<p class="muted">
+  <%= new Date(order.created_at).toLocaleString() %> ·
+  Status: <strong><%= order.status %></strong>
+</p>
+
+<div class="stats">
+  <div class="stat"><span class="label">Customer</span><span class="value" style="font-size:1.1rem;"><%= order.customer_name %></span></div>
+  <div class="stat"><span class="label">Phone</span><span class="value" style="font-size:1.1rem;"><%= order.customer_phone %></span></div>
+</div>
+
+<% if (order.note) { %><p><strong>Note:</strong> <%= order.note %></p><% } %>
+
+<h2>Items</h2>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Product</th><th>Requested</th><th>In stock now</th><th>Unit price</th><th>Line total</th></tr></thead>
+    <tbody>
+      <% items.forEach(it => { %>
+        <tr>
+          <td><%= it.product_name_snapshot %></td>
+          <td><%= it.quantity %></td>
+          <td><%= it.current_stock != null ? it.current_stock : '—' %></td>
+          <td><%= Number(it.unit_price_snapshot).toFixed(0) %></td>
+          <td><%= Number(it.line_total).toFixed(0) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<h2>Update status</h2>
+<form method="post" action="/dashboard/orders/<%= order.id %>/status" class="form">
+  <label>Status
+    <select name="status">
+      <% ['new','contacted','fulfilled','cancelled'].forEach(s => { %>
+        <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </label>
+  <button type="submit">Save</button>
+</form>
+
+<p style="margin-top:1.5rem;">
+  <a class="btn" href="https://wa.me/<%= order.customer_phone.replace(/[^0-9]/g,'') %>" target="_blank">
+    Message customer on WhatsApp
+  </a>
+</p>
+<%- include('../partials/footer') %>
