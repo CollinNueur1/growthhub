@@ -915,3 +915,45 @@ p.muted { max-width: 640px; }
   line-height: 1.1;
   white-space: nowrap;
 }
+
+/* Connection status pill */
+.connection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.connection-pill.connection-online {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.connection-pill.connection-offline {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* Offline banner at top of POS */
+.offline-banner {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* Disabled submit button look */
+#sale-form button[type="submit"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}

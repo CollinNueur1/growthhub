@@ -1,5 +1,15 @@
 <%- include('../partials/header') %>
-<h1>New sale</h1>
+<div id="offline-banner" class="offline-banner" style="display:none;">
+  <strong>You are offline.</strong> Sales cannot be saved until you reconnect.
+  Your work in the cart is safe on this device — reconnect to complete the sale.
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+  <h1 style="margin:0;">New sale</h1>
+  <span id="connection-pill" class="connection-pill connection-online" title="Connection status">
+    ● Online
+  </span>
+</div>
 <% if (error) { %><p class="error"><%= error %></p><% } %>
 
 <form id="sale-form" method="post" action="/dashboard/sales">
@@ -108,6 +118,35 @@
 
 <script>
 (function () {
+  // ---------- Offline / online awareness ----------
+  var offlineBanner = document.getElementById('offline-banner');
+  var connPill = document.getElementById('connection-pill');
+  var submitBtn = document.querySelector('#sale-form button[type="submit"]');
+  var isOnline = navigator.onLine;
+
+  function setConnectionState(online) {
+    isOnline = online;
+    if (offlineBanner) offlineBanner.style.display = online ? 'none' : '';
+    if (connPill) {
+      connPill.classList.toggle('connection-online', online);
+      connPill.classList.toggle('connection-offline', !online);
+      connPill.textContent = online ? '● Online' : '● Offline';
+    }
+    if (submitBtn) {
+      submitBtn.disabled = !online;
+      submitBtn.title = online ? '' : 'Reconnect to complete the sale';
+    }
+  }
+
+  window.addEventListener('online', function () { setConnectionState(true); });
+  window.addEventListener('offline', function () { setConnectionState(false); });
+  // Periodic check (some Android browsers don't fire events reliably)
+  setInterval(function () {
+    var now = navigator.onLine;
+    if (now !== isOnline) setConnectionState(now);
+  }, 4000);
+  setConnectionState(navigator.onLine);
+
   var isSeller = Boolean(window.__IS_SELLER__);
   var products = window.__PRODUCTS__ || <%- JSON.stringify(products.map(p => ({
     id: p.id,
@@ -386,6 +425,11 @@
   });
 
   document.getElementById('sale-form').addEventListener('submit', function (e) {
+    if (!navigator.onLine) {
+      e.preventDefault();
+      alert('You are offline. Reconnect to complete the sale.');
+      return;
+    }
     if (cart.length === 0) {
       e.preventDefault();
       alert('Add at least one item to the sale.');
