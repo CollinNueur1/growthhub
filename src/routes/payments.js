@@ -99,7 +99,7 @@ router.post('/:saleId', requireAuth, blockIfPaused, async (req, res, next) => {
   }
 });
 
-// Debts page: all sales with outstanding balance > 0
+// Debts page: all sales with outstanding balance greater than 0
 router.get('/', requireAuth, async (req, res, next) => {
   try {
     const business = await getBusiness(req.session.userId, res.locals.business);
@@ -133,14 +133,65 @@ router.get('/', requireAuth, async (req, res, next) => {
       const label = s.is_walk_in
         ? 'Walk-in customers'
         : `${s.customer_name || 'Unnamed'}${s.customer_phone ? ' — ' + s.customer_phone : ''}`;
-      if (!groups.has(key)) groups.set(key, { label, total: 0, sales: [] });
+      if (!groups.has(key)) {
+        groups.set(key, {
+          label,
+          phone: s.is_walk_in ? null : (s.customer_phone || null),
+          name: s.customer_name || null,
+          total: 0,
+          sales: [],
+        });
+      }
       const g = groups.get(key);
       g.total += s.balance;
       g.sales.push(s);
     }
     const debtors = Array.from(groups.values()).sort((a, b) => b.total - a.total);
 
-    res.render('payments/debts', { business, debtors, openCount: open.length });
+    // Build a WhatsApp reminder URL per group (only when phone is available and not a walk-in group)
+    function waPhone(raw) {
+      if (!raw) return '';
+      const digits = String(raw).replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0') && digits.length >= 10) return '256' + digits.slice(1);
+      return digits;
+    }
+
+    function buildReminderMessage(business, group) {
+      const lines = [];
+      const greetingName = group.name ? group.name : 'there';
+      lines.push(`Hello ${greetingName},`);
+      lines.push('');
+      lines.push(`This is ${business.name}.`);
+      lines.push('');
+      if (group.sales.length === 1) {
+        const s = group.sales[0];
+        lines.push(`You have an outstanding balance of UGX ${group.total.toFixed(0)} on your purchase from ${new Date(s.created_at).toLocaleDateString()}.`);
+      } else {
+        lines.push(`You have an outstanding balance of UGX ${group.total.toFixed(0)} across ${group.sales.length} purchases:`);
+        group.sales.forEach(s => {
+          lines.push(`• ${new Date(s.created_at).toLocaleDateString()} — UGX ${s.balance.toFixed(0)} (sale #${s.id})`);
+        });
+      }
+      lines.push('');
+      lines.push('Could you let us know when you plan to settle it?');
+      lines.push('');
+      lines.push('Thank you.');
+      return lines.join('\n');
+    }
+
+    debtors.forEach(g => {
+      if (g.phone && !g.label.startsWith('Walk-in')) {
+        const num = waPhone(g.phone);
+        g.waUrl = num
+          ? `https://wa.me/${num}?text=${encodeURIComponent(buildReminderMessage(business, g))}`
+          : null;
+      } else {
+        g.waUrl = null;
+      }
+    });
+
+    res.render('payments/debts', { business, debtors, openCount: open.length, isSeller: res.locals.isSeller });
   } catch (err) {
     next(err);
   }
