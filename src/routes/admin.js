@@ -33,10 +33,20 @@ router.get('/', async (req, res, next) => {
        ORDER BY f.created_at DESC LIMIT 100`
     );
 
+    const { rows: resetRequests } = await db.query(
+      `SELECT pr.id, pr.token, pr.expires_at, pr.created_at, u.email
+       FROM password_resets pr
+       JOIN users u ON u.id = pr.user_id
+       WHERE pr.used_at IS NULL AND pr.expires_at > now()
+       ORDER BY pr.created_at DESC`
+    );
+
     res.render('admin/businesses', {
+      req,
       businesses,
       summary,
       feedback,
+      resetRequests,
       notice: req.query.notice || null,
     });
   } catch (err) {

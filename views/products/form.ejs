@@ -27,6 +27,21 @@
     </select>
   </label>
 
+  <label>Marketplace category (for the public marketplace)
+    <select name="platform_category_id">
+      <option value="">— not shown in marketplace —</option>
+      <% (platformCategories || []).forEach(c => { %>
+        <option value="<%= c.id %>"
+          <%= (values && String(values.platform_category_id || '') === String(c.id)) ? 'selected' : '' %>>
+          <%= c.name %>
+        </option>
+      <% }) %>
+    </select>
+    <span class="muted" style="font-size:0.8rem;">
+      Products without a marketplace category appear only on your storefront, not on the public marketplace.
+    </span>
+  </label>
+
   <label>Selling price
     <input name="price" type="number" step="0.01" min="0" required value="<%= values.price !== undefined ? values.price : '' %>">
   </label>

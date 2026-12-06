@@ -101,6 +101,32 @@
     </div>
   <% } %>
 
+  <h2 style="margin-top:2rem;">Pending password resets</h2>
+  <% if (!resetRequests || resetRequests.length === 0) { %>
+    <p class="muted">None.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Requested</th><th>Email</th><th>Expires</th><th>Send link</th></tr></thead>
+        <tbody>
+          <% resetRequests.forEach(r => { %>
+            <tr>
+              <td><%= new Date(r.created_at).toLocaleString() %></td>
+              <td><%= r.email %></td>
+              <td><%= new Date(r.expires_at).toLocaleString() %></td>
+              <td>
+                <input readonly value="<%= req.protocol + '://' + req.get('host') + '/reset/' + r.token %>"
+                       style="width:100%;font-size:0.8rem;padding:0.25rem;border:1px solid #e2e8f0;border-radius:6px;"
+                       onclick="this.select()">
+                <div class="muted" style="font-size:0.75rem;margin-top:0.2rem;">Copy and send to the user on WhatsApp/email.</div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
   <h2 style="margin-top:2rem;">Recent feedback</h2>
   <% if (!feedback || feedback.length === 0) { %>
     <p class="muted">No feedback yet.</p>

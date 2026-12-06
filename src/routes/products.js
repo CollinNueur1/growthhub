@@ -26,6 +26,11 @@ async function loadCategories(businessId) {
   return rows;
 }
 
+async function loadPlatformCategories() {
+  const { rows } = await db.query('SELECT * FROM platform_categories ORDER BY name');
+  return rows;
+}
+
 async function hasReachedProductLimit(business) {
   if (!business) return false;
   const limits = limitsFor(business.plan);
@@ -85,8 +90,18 @@ router.get('/new', requireAuth, requireOwner, async (req, res, next) => {
       return res.redirect('/dashboard/billing?blocked=products');
     }
 
-    const categories = await loadCategories(business.id);
-    res.render('products/form', { business, product: null, categories, error: null, values: {} });
+    const [categories, platformCategories] = await Promise.all([
+      loadCategories(business.id),
+      loadPlatformCategories(),
+    ]);
+    res.render('products/form', {
+      business,
+      product: null,
+      categories,
+      platformCategories,
+      error: null,
+      values: {},
+    });
   } catch (err) {
     next(err);
   }
@@ -104,9 +119,15 @@ router.post('/', requireAuth, requireOwner, blockIfPaused, productUpload.array('
 
     const name = (req.body.name || '').trim();
     if (!name) {
-      const categories = await loadCategories(business.id);
+      const [categories, platformCategories] = await Promise.all([
+        loadCategories(business.id),
+        loadPlatformCategories(),
+      ]);
       return res.render('products/form', {
-        business, product: null, categories,
+        business,
+        product: null,
+        categories,
+        platformCategories,
         error: 'Product name is required.',
         values: req.body,
       });
@@ -127,11 +148,15 @@ router.post('/', requireAuth, requireOwner, blockIfPaused, productUpload.array('
       setCost = Number(req.body.set_cost || 0);
       const numSets = parseInt(req.body.num_sets || '0', 10) || 0;
       if (itemsPerSet < 1) {
-        const categories = await loadCategories(business.id);
+        const [categories, platformCategories] = await Promise.all([
+          loadCategories(business.id),
+          loadPlatformCategories(),
+        ]);
         return res.render('products/form', {
           business,
           product: null,
           categories,
+          platformCategories,
           error: 'Items per set must be at least 1.',
           values: req.body,
         });
@@ -141,6 +166,7 @@ router.post('/', requireAuth, requireOwner, blockIfPaused, productUpload.array('
     }
 
     const categoryId = req.body.category_id ? Number(req.body.category_id) : null;
+    const platformCategoryId = req.body.platform_category_id ? Number(req.body.platform_category_id) : null;
     const barcode = (req.body.barcode || '').trim() || null;
     const files = req.files || [];
     const uploadedUrls = await storeUploadedImages(files, business.id);
@@ -152,8 +178,8 @@ router.post('/', requireAuth, requireOwner, blockIfPaused, productUpload.array('
         `INSERT INTO products
            (business_id, name, description, image_url, price, cost_price,
             stock_qty, category_id, low_stock_threshold, barcode,
-            is_set, items_per_set, set_cost, is_active)
-         VALUES ($1,$2,$3,$4,$5,$6,0,$7,$8,$9,$10,$11,$12,TRUE)
+            is_set, items_per_set, set_cost, platform_category_id, is_active)
+         VALUES ($1,$2,$3,$4,$5,$6,0,$7,$8,$9,$10,$11,$12,$13,TRUE)
          RETURNING id`,
         [
           business.id,
@@ -168,16 +194,21 @@ router.post('/', requireAuth, requireOwner, blockIfPaused, productUpload.array('
           isSet,
           itemsPerSet,
           setCost,
+          platformCategoryId,
         ]
       );
       productId = ins[0].id;
     } catch (err) {
       if (err.code === '23505') {
-        const categories = await loadCategories(business.id);
+        const [categories, platformCategories] = await Promise.all([
+          loadCategories(business.id),
+          loadPlatformCategories(),
+        ]);
         return res.render('products/form', {
           business,
           product: null,
           categories,
+          platformCategories,
           error: 'That barcode is already used by another product.',
           values: req.body,
         });
@@ -232,8 +263,18 @@ router.get('/:id/edit', requireAuth, requireOwner, async (req, res, next) => {
       [rows[0].id]
     );
     const product = { ...rows[0], images };
-    const categories = await loadCategories(business.id);
-    res.render('products/form', { business, product, categories, error: null, values: product });
+    const [categories, platformCategories] = await Promise.all([
+      loadCategories(business.id),
+      loadPlatformCategories(),
+    ]);
+    res.render('products/form', {
+      business,
+      product,
+      categories,
+      platformCategories,
+      error: null,
+      values: product,
+    });
   } catch (err) {
     next(err);
   }
@@ -258,9 +299,15 @@ router.post('/:id', requireAuth, requireOwner, blockIfPaused, productUpload.arra
         'SELECT * FROM product_images WHERE product_id = $1 ORDER BY sort_order',
         [existing.id]
       );
-      const categories = await loadCategories(business.id);
+      const [categories, platformCategories] = await Promise.all([
+        loadCategories(business.id),
+        loadPlatformCategories(),
+      ]);
       return res.render('products/form', {
-        business, product: { ...existing, images }, categories,
+        business,
+        product: { ...existing, images },
+        categories,
+        platformCategories,
         error: 'Product name is required.',
         values: req.body,
       });
@@ -283,11 +330,15 @@ router.post('/:id', requireAuth, requireOwner, blockIfPaused, productUpload.arra
           'SELECT * FROM product_images WHERE product_id = $1 ORDER BY sort_order',
           [existing.id]
         );
-        const categories = await loadCategories(business.id);
+        const [categories, platformCategories] = await Promise.all([
+          loadCategories(business.id),
+          loadPlatformCategories(),
+        ]);
         return res.render('products/form', {
           business,
           product: { ...existing, images },
           categories,
+          platformCategories,
           error: 'Items per set must be at least 1.',
           values: req.body,
         });
@@ -296,6 +347,7 @@ router.post('/:id', requireAuth, requireOwner, blockIfPaused, productUpload.arra
     }
 
     const categoryId = req.body.category_id ? Number(req.body.category_id) : null;
+    const platformCategoryId = req.body.platform_category_id ? Number(req.body.platform_category_id) : null;
     const barcode = (req.body.barcode || '').trim() || null;
     const image_url = existing.image_url;
 
@@ -304,8 +356,8 @@ router.post('/:id', requireAuth, requireOwner, blockIfPaused, productUpload.arra
         `UPDATE products
          SET name=$1, description=$2, image_url=$3, price=$4, cost_price=$5,
              category_id=$6, low_stock_threshold=$7, barcode=$8,
-             is_set=$9, items_per_set=$10, set_cost=$11
-         WHERE id=$12 AND business_id=$13`,
+             is_set=$9, items_per_set=$10, set_cost=$11, platform_category_id=$12
+         WHERE id=$13 AND business_id=$14`,
         [
           name,
           (req.body.description || '').trim() || null,
@@ -318,6 +370,7 @@ router.post('/:id', requireAuth, requireOwner, blockIfPaused, productUpload.arra
           isSet,
           itemsPerSet,
           setCost,
+          platformCategoryId,
           existing.id,
           business.id,
         ]
@@ -328,11 +381,15 @@ router.post('/:id', requireAuth, requireOwner, blockIfPaused, productUpload.arra
           'SELECT * FROM product_images WHERE product_id = $1 ORDER BY sort_order',
           [existing.id]
         );
-        const categories = await loadCategories(business.id);
+        const [categories, platformCategories] = await Promise.all([
+          loadCategories(business.id),
+          loadPlatformCategories(),
+        ]);
         return res.render('products/form', {
           business,
           product: { ...existing, images },
           categories,
+          platformCategories,
           error: 'That barcode is already used by another product.',
           values: Object.assign({}, existing, req.body),
         });

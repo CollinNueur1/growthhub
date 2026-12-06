@@ -21,6 +21,8 @@ const billingRoutes = require('./src/routes/billing');
 const feedbackRoutes = require('./src/routes/feedback');
 const sellerRoutes = require('./src/routes/sellers');
 const orderRoutes = require('./src/routes/orders');
+const marketplaceRoutes = require('./src/routes/marketplace');
+const shopRoutes = require('./src/routes/shops');
 
 const app = express();
 
@@ -54,6 +56,8 @@ app.use(loadBusiness);
 
 app.use('/', routes);
 app.use('/', authRoutes);
+app.use('/marketplace', marketplaceRoutes);
+app.use('/shops', shopRoutes);
 app.use('/admin', adminRoutes);
 app.use('/dashboard/products', productRoutes);
 app.use('/dashboard/sales', saleRoutes);

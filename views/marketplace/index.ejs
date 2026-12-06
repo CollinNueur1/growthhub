@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketplace — GrowthHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/table-filters.js" defer></script>
+</head>
+<body class="plan-public">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">GrowthHub</a>
+      <nav>
+        <a href="/marketplace" class="nav-item"><span class="nav-icon">🛍️</span><span class="nav-label">Marketplace</span></a>
+        <a href="/shops" class="nav-item"><span class="nav-icon">🏪</span><span class="nav-label">Shops</span></a>
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <a href="/dashboard" class="nav-item"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a>
+        <% } else { %>
+          <a href="/login" class="nav-item"><span class="nav-icon">🔑</span><span class="nav-label">Log in</span></a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+
+  <h1>Marketplace</h1>
+  <p class="muted">Products from shops across GrowthHub. Add items from any shop to your order — each shop gets their part.</p>
+
+  <% if (typeof req !== 'undefined' && req.query && req.query.orderError) { %>
+    <div class="error"><%= req.query.orderError %></div>
+  <% } %>
+
+  <form method="get" action="/marketplace" class="inline-form">
+    <input name="q" value="<%= q %>" placeholder="Search products or shops…" style="min-width:220px;">
+    <select name="category">
+      <option value="">All categories</option>
+      <% platformCategories.forEach(c => { %>
+        <option value="<%= c.id %>" <%= String(platformCategoryId) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+      <% }) %>
+    </select>
+    <select name="shop">
+      <option value="">All shops</option>
+      <% shops.forEach(s => { %>
+        <option value="<%= s.id %>" <%= String(businessId) === String(s.id) ? 'selected' : '' %>><%= s.name %></option>
+      <% }) %>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn btn-secondary" href="/marketplace">Clear</a>
+  </form>
+
+  <p class="muted"><%= total %> product<%= total === 1 ? '' : 's' %> found</p>
+
+  <% if (products.length === 0) { %>
+    <p class="muted">No products match. Try a different filter.</p>
+  <% } else { %>
+    <div class="product-grid">
+      <% products.forEach(p => { %>
+        <div class="product-tile" data-product='<%= JSON.stringify({id:p.id,name:p.name,price:Number(p.price),business_name:p.business_name,business_slug:p.business_slug}) %>'>
+          <div class="product-tile-img" data-slider>
+            <% if (p.images && p.images.length > 0) { %>
+              <% p.images.forEach((img, idx) => { %>
+                <img src="<%= img.url %>" alt="<%= p.name %>" loading="lazy"
+                     class="slider-img<%= idx === 0 ? ' active' : '' %>">
+              <% }) %>
+              <% if (p.images.length > 1) { %>
+                <div class="slider-dots">
+                  <% p.images.forEach((_, idx) => { %>
+                    <span class="dot<%= idx === 0 ? ' active' : '' %>"></span>
+                  <% }) %>
+                </div>
+              <% } %>
+            <% } else { %>
+              <div class="product-tile-img-placeholder">No image</div>
+            <% } %>
+          </div>
+          <div class="product-tile-body">
+            <h3 class="product-tile-name"><%= p.name %></h3>
+            <p class="product-tile-price">UGX <%= Number(p.price).toFixed(0) %></p>
+            <p class="product-tile-meta">
+              <a href="/b/<%= p.business_slug %>"><%= p.business_name %></a>
+              · <%= p.platform_category_name || '—' %>
+            </p>
+            <button type="button" class="btn" data-add-to-mkt style="width:100%;margin-top:0.4rem;">Add to order</button>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <div style="display:flex;gap:0.5rem;justify-content:center;margin:1.5rem 0;">
+        <% for (let i = 1; i <= totalPages; i++) { %>
+          <a class="btn <%= i === page ? '' : 'btn-secondary' %>"
+             href="?q=<%= encodeURIComponent(q) %>&category=<%= platformCategoryId %>&shop=<%= businessId %>&page=<%= i %>">
+            <%= i %>
+          </a>
+        <% } %>
+      </div>
+    <% } %>
+  <% } %>
+
+  <!-- Floating cart -->
+  <button type="button" id="mkt-cart-toggle" class="public-cart-toggle" style="display:none;">
+    🛒 <span id="mkt-cart-count">0</span>
+  </button>
+
+  <aside id="mkt-cart" class="public-cart" hidden>
+    <div class="public-cart-head">
+      <h3>Your order</h3>
+      <button type="button" id="mkt-cart-close" class="link-btn">✕</button>
+    </div>
+    <div id="mkt-cart-body"></div>
+    <form method="post" action="/marketplace/order" id="mkt-order-form">
+      <label>Your name <input name="customer_name" required></label>
+      <label>Phone <input name="customer_phone" required></label>
+      <label>Note (optional) <textarea name="note" rows="2"></textarea></label>
+      <input type="hidden" name="items" id="mkt-items-input">
+      <div class="public-cart-actions">
+        <button type="submit" class="btn">Place order</button>
+        <button type="button" id="mkt-cart-clear" class="link-btn">Clear</button>
+      </div>
+    </form>
+  </aside>
+
+  </main>
+
+<script>
+(function () {
+  var KEY = 'gh-mkt-cart';
+  var cart = JSON.parse(localStorage.getItem(KEY) || '[]'); // [{ product_id, name, price, quantity, business_name, business_slug }]
+
+  var toggle = document.getElementById('mkt-cart-toggle');
+  var countEl = document.getElementById('mkt-cart-count');
+  var panel = document.getElementById('mkt-cart');
+  var closeBtn = document.getElementById('mkt-cart-close');
+  var body = document.getElementById('mkt-cart-body');
+  var input = document.getElementById('mkt-items-input');
+  var clearBtn = document.getElementById('mkt-cart-clear');
+
+  function save() { localStorage.setItem(KEY, JSON.stringify(cart)); }
+  function totalCount() { return cart.reduce(function (s, i) { return s + i.quantity; }, 0); }
+
+  function render() {
+    countEl.textContent = totalCount();
+    toggle.style.display = cart.length ? 'inline-flex' : 'none';
+    // Group by business
+    var groups = {};
+    cart.forEach(function (it) { (groups[it.business_slug] = groups[it.business_slug] || { name: it.business_name, items: [] }).items.push(it); });
+    var html = '';
+    Object.keys(groups).forEach(function (slug) {
+      html += '<div class="mkt-group"><div class="mkt-group-title">' + groups[slug].name + '</div>';
+      groups[slug].items.forEach(function (it) {
+        var idx = cart.indexOf(it);
+        var line = it.price * it.quantity;
+        html += '<div class="public-cart-item">' +
+          '<div><strong>' + it.name + '</strong><br><span class="muted">UGX ' + it.price.toFixed(0) + '</span></div>' +
+          '<div class="public-cart-qty">' +
+            '<button type="button" data-dec="' + idx + '">−</button>' +
+            '<input type="number" min="1" value="' + it.quantity + '" data-qty="' + idx + '">' +
+            '<button type="button" data-inc="' + idx + '">+</button>' +
+          '</div>' +
+          '<div class="line-total">' + line.toFixed(0) + '</div>' +
+          '<button type="button" class="link-btn" data-remove="' + idx + '">✕</button>' +
+        '</div>';
+      });
+      html += '</div>';
+    });
+    body.innerHTML = html;
+    var grand = cart.reduce(function (s, i) { return s + i.price * i.quantity; }, 0);
+    body.insertAdjacentHTML('beforeend', '<div class="public-cart-total">Total: UGX ' + grand.toFixed(0) + '</div>');
+    input.value = JSON.stringify(cart.map(function (i) { return { product_id: i.product_id, quantity: i.quantity }; }));
+    save();
+  }
+
+  document.querySelectorAll('[data-add-to-mkt]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      var tile = e.target.closest('[data-product]');
+      var p = JSON.parse(tile.getAttribute('data-product'));
+      var existing = cart.find(function (i) { return i.product_id === p.id; });
+      if (existing) existing.quantity++;
+      else cart.push({ product_id: p.id, name: p.name, price: p.price, quantity: 1, business_name: p.business_name, business_slug: p.business_slug });
+      render();
+      panel.hidden = false;
+    });
+  });
+
+  body.addEventListener('click', function (e) {
+    var b;
+    if ((b = e.target.closest('[data-inc]'))) { cart[+b.getAttribute('data-inc')].quantity++; render(); }
+    else if ((b = e.target.closest('[data-dec]'))) { var i = +b.getAttribute('data-dec'); cart[i].quantity = Math.max(1, cart[i].quantity - 1); render(); }
+    else if ((b = e.target.closest('[data-remove]'))) { cart.splice(+b.getAttribute('data-remove'), 1); render(); }
+  });
+  body.addEventListener('input', function (e) {
+    if (!e.target.matches('[data-qty]')) return;
+    var i = +e.target.getAttribute('data-qty');
+    cart[i].quantity = Math.max(1, parseInt(e.target.value, 10) || 1);
+    input.value = JSON.stringify(cart.map(function (i) { return { product_id: i.product_id, quantity: i.quantity }; }));
+    save();
+  });
+
+  toggle.addEventListener('click', function () { panel.hidden = !panel.hidden; });
+  closeBtn.addEventListener('click', function () { panel.hidden = true; });
+  clearBtn.addEventListener('click', function () { if (cart.length && confirm('Clear your cart?')) { cart = []; render(); } });
+
+  render();
+
+  // clear cart if we just landed on confirmation page (won't happen on marketplace, but safe)
+  if (new URLSearchParams(location.search).get('orderPlaced')) {
+    localStorage.removeItem(KEY);
+    cart = [];
+    render();
+  }
+})();
+
+// Image sliders (same pattern as storefront)
+(function () {
+  document.querySelectorAll('[data-slider]').forEach(function (el) {
+    var imgs = el.querySelectorAll('.slider-img');
+    if (imgs.length < 2) return;
+    var dots = el.querySelectorAll('.slider-dots .dot');
+    var idx = 0, timer = null;
+    function show(n) {
+      imgs.forEach(function (im, i) { im.classList.toggle('active', i === n); });
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === n); });
+      idx = n;
+    }
+    function next() { show((idx + 1) % imgs.length); }
+    el.addEventListener('mouseenter', function () { timer = setInterval(next, 1600); });
+    el.addEventListener('mouseleave', function () { clearInterval(timer); timer = null; show(0); });
+  });
+})();
+</script>
+
+  <footer class="public-footer">
+    <div class="container">
+      <p class="muted">
+        <a href="/shops">All shops</a> · <a href="/">GrowthHub home</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

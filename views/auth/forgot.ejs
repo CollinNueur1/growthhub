@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<h1>Forgot password</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (notice) { %><p class="success"><%= notice %></p><% } %>
+
+<form method="post" action="/forgot" class="form">
+  <label>Email <input type="email" name="email" required autofocus></label>
+  <button type="submit">Send reset instructions</button>
+  <a class="link-btn" href="/login">Back to login</a>
+</form>
+<%- include('../partials/footer') %>

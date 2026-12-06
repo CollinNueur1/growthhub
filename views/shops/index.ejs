@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shops — GrowthHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="plan-public">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">GrowthHub</a>
+      <nav>
+        <a href="/marketplace" class="nav-item"><span class="nav-icon">🛍️</span><span class="nav-label">Marketplace</span></a>
+        <a href="/shops" class="nav-item"><span class="nav-icon">🏪</span><span class="nav-label">Shops</span></a>
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <a href="/dashboard" class="nav-item"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Shops on GrowthHub</h1>
+    <form method="get" action="/shops" class="inline-form">
+      <input name="q" value="<%= q %>" placeholder="Search shops…" style="min-width:240px;">
+      <button class="btn" type="submit">Search</button>
+      <a class="btn btn-secondary" href="/shops">Clear</a>
+    </form>
+
+    <% if (shops.length === 0) { %>
+      <p class="muted">No shops found.</p>
+    <% } else { %>
+      <div class="product-grid">
+        <% shops.forEach(s => { %>
+          <a class="product-tile" href="/b/<%= s.slug %>" style="text-decoration:none;color:inherit;">
+            <div class="product-tile-body">
+              <h3 class="product-tile-name"><%= s.name %></h3>
+              <% if (s.description) { %><p class="muted" style="font-size:0.85rem;margin:0.25rem 0;"><%= s.description.slice(0,90) %><%= s.description.length > 90 ? '…' : '' %></p><% } %>
+              <p class="product-tile-meta"><%= s.product_count %> product<%= s.product_count === 1 ? '' : 's' %> · <%= s.address || '—' %></p>
+              <span class="btn btn-secondary" style="margin-top:0.5rem;">View shop</span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+  <footer class="public-footer">
+    <div class="container">
+      <p class="muted"><a href="/marketplace">Marketplace</a> · <a href="/">GrowthHub home</a></p>
+    </div>
+  </footer>
+</body>
+</html>
