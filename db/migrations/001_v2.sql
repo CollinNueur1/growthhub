@@ -1,4 +1,4 @@
-﻿-- GrowthHub v2 migration: subscription, categories, cost price, inventory movements
+-- GrowthHub v2 migration: subscription, categories, cost price, inventory movements
 
 -- ---------- users: role ----------
 ALTER TABLE users

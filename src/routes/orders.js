@@ -4,6 +4,31 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
+function phoneForWa(raw) {
+  if (!raw) return '';
+  // strip all non-digits; if starts with 0 and country is 256, replace leading 0 with 256
+  const digits = String(raw).replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  // Uganda default: 07XXXXXXXX → 2567XXXXXXXX
+  if (digits.startsWith('0') && digits.length >= 10) {
+    return '256' + digits.slice(1);
+  }
+  return digits;
+}
+
+function buildOrderMessage(order, business, itemsCount) {
+  const lines = [];
+  lines.push(`Hello ${order.customer_name},`);
+  lines.push('');
+  lines.push(`This is ${business.name} on GrowthHub.`);
+  lines.push(`You placed an order (#${order.id}${order.group_id ? ', part of group #' + order.group_id : ''}) with ${itemsCount} item${itemsCount === 1 ? '' : 's'}.`);
+  lines.push('');
+  lines.push('Could you confirm the items and how you would like to receive them?');
+  lines.push('');
+  lines.push('Thank you!');
+  return lines.join('\n');
+}
+
 router.get('/', requireAuth, async (req, res, next) => {
   try {
     if (res.locals.isSeller) return res.redirect('/dashboard');
@@ -20,7 +45,14 @@ router.get('/', requireAuth, async (req, res, next) => {
       [business.id]
     );
 
-    res.render('orders/list', { business, orders, notice: req.query.notice || null });
+    const decorated = orders.map(o => {
+      const wa = o.customer_phone
+        ? `https://wa.me/${phoneForWa(o.customer_phone)}?text=${encodeURIComponent(buildOrderMessage(o, business, o.item_count))}`
+        : null;
+      return { ...o, waUrl: wa };
+    });
+
+    res.render('orders/list', { business, orders: decorated, notice: req.query.notice || null });
   } catch (err) {
     next(err);
   }
@@ -47,7 +79,11 @@ router.get('/:id', requireAuth, async (req, res, next) => {
       [order.id]
     );
 
-    res.render('orders/detail', { business, order, items });
+    const waUrl = order.customer_phone
+      ? `https://wa.me/${phoneForWa(order.customer_phone)}?text=${encodeURIComponent(buildOrderMessage(order, business, items.length))}`
+      : null;
+
+    res.render('orders/detail', { business, order, items, waUrl });
   } catch (err) {
     next(err);
   }

@@ -128,7 +128,7 @@ router.post('/order', async (req, res, next) => {
 
     const productIds = items.map((i) => Number(i.product_id)).filter(Boolean);
     const { rows: productRows } = await client.query(
-      `SELECT p.*, b.name AS business_name, b.slug AS business_slug
+      `SELECT p.*, b.name AS business_name, b.slug AS business_slug, b.whatsapp AS business_whatsapp
        FROM products p JOIN businesses b ON b.id = p.business_id
        WHERE p.id = ANY($1::int[]) AND p.is_active = TRUE AND b.subscription_status <> 'cancelled'`,
       [productIds]
@@ -147,7 +147,12 @@ router.post('/order', async (req, res, next) => {
       grandTotal += lineTotal;
       if (!byBusiness.has(p.business_id)) {
         byBusiness.set(p.business_id, {
-          business: { id: p.business_id, name: p.business_name, slug: p.business_slug },
+          business: {
+            id: p.business_id,
+            name: p.business_name,
+            slug: p.business_slug,
+            whatsapp: p.business_whatsapp,
+          },
           items: [],
         });
       }
@@ -184,6 +189,7 @@ router.post('/order', async (req, res, next) => {
       createdOrders.push({
         id: orderId,
         business_name: business.name,
+        business_whatsapp: business.whatsapp || null,
         item_count: shopItems.length,
         total: shopItems.reduce((s, i) => s + i.lineTotal, 0),
       });

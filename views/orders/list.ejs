@@ -25,7 +25,12 @@
             <td><span class="status status-<%= o.status === 'new' ? 'low' : (o.status === 'fulfilled' ? 'in' : (o.status === 'cancelled' ? 'out' : 'low')) %>"><%= o.status %></span></td>
             <td><%= o.item_count %></td>
             <td>UGX <%= Number(o.total).toFixed(0) %></td>
-            <td><a href="/dashboard/orders/<%= o.id %>">Open</a></td>
+            <td class="actions">
+              <a href="/dashboard/orders/<%= o.id %>">Open</a>
+              <% if (o.waUrl) { %>
+                <a class="link-btn" href="<%= o.waUrl %>" target="_blank" rel="noopener" title="Notify customer on WhatsApp">💬</a>
+              <% } %>
+            </td>
           </tr>
         <% }) %>
       </tbody>

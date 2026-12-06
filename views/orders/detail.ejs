@@ -43,9 +43,16 @@
   <button type="submit">Save</button>
 </form>
 
-<p style="margin-top:1.5rem;">
-  <a class="btn" href="https://wa.me/<%= order.customer_phone.replace(/[^0-9]/g,'') %>" target="_blank">
-    Message customer on WhatsApp
-  </a>
-</p>
+<% if (waUrl) { %>
+  <p style="margin-top:1.5rem;">
+    <a class="btn" href="<%= waUrl %>" target="_blank" rel="noopener">
+      💬 Notify customer on WhatsApp
+    </a>
+  </p>
+  <p class="muted" style="font-size:0.85rem;">
+    Opens WhatsApp with a message pre-filled. Send it to contact <%= order.customer_name %>.
+  </p>
+<% } else { %>
+  <p class="muted">Customer phone not available.</p>
+<% } %>
 <%- include('../partials/footer') %>
