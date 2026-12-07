@@ -86,9 +86,38 @@ router.get('/', async (req, res, next) => {
 
     const totalPages = Math.max(1, Math.ceil(total / perPage));
 
+    // Group products by platform category (used when no filter is active)
+    const grouped = {};
+    products.forEach((p) => {
+      const catName = p.platform_category_name || 'Other';
+      if (!grouped[catName]) grouped[catName] = [];
+      grouped[catName].push(p);
+    });
+    const categoryOrder = [
+      'Food & Beverage',
+      'Electronics',
+      'Clothing & Fashion',
+      'Hardware',
+      'Home & Living',
+      'Health & Beauty',
+      'Stationery & Books',
+      'Agriculture',
+      'Services',
+      'Other',
+    ];
+    const groupedList = categoryOrder
+      .filter((c) => grouped[c] && grouped[c].length > 0)
+      .map((c) => ({ name: c, products: grouped[c] }))
+      .concat(
+        Object.keys(grouped)
+          .filter((c) => !categoryOrder.includes(c))
+          .map((c) => ({ name: c, products: grouped[c] }))
+      );
+
     res.render('marketplace/index', {
       req,
       products,
+      groupedList,
       platformCategories,
       shops,
       q,
@@ -97,6 +126,7 @@ router.get('/', async (req, res, next) => {
       page,
       totalPages,
       total,
+      searchActive: !!(q || platformCategoryId || businessId),
     });
   } catch (err) {
     next(err);

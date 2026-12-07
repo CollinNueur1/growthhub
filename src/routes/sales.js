@@ -3,6 +3,7 @@ const db = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { blockIfPaused } = require('../middleware/paused');
 const { recordMovement } = require('../stock');
+const { isPremium } = require('../plan');
 
 const router = express.Router();
 
@@ -56,7 +57,12 @@ router.get('/', requireAuth, async (req, res, next) => {
        LIMIT 100`,
       params
     );
-    res.render('sales/list', { business, sales });
+    res.render('sales/list', {
+      business,
+      sales,
+      isPremium: (b) => isPremium(b),
+      isSeller: res.locals.isSeller,
+    });
   } catch (err) {
     next(err);
   }
@@ -254,6 +260,35 @@ router.get('/:id/receipt', requireAuth, async (req, res, next) => {
     const balance = Number(sale.total_amount) - paid;
 
     res.render('sales/receipt', { business, sale, items, payments, paid, balance });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Delete sale (premium owners only)
+router.post('/:id/delete', requireAuth, blockIfPaused, async (req, res, next) => {
+  try {
+    if (!isPremium(res.locals.business)) {
+      return res.redirect('/dashboard/billing?blocked=delete');
+    }
+    if (res.locals.isSeller) {
+      return res.status(404).send('Not found');
+    }
+    const business = res.locals.business;
+    const { rows } = await db.query(
+      'SELECT id FROM sales WHERE id = $1 AND business_id = $2',
+      [req.params.id, business.id]
+    );
+    if (!rows[0]) return res.status(404).send('Sale not found');
+
+    // Cascades: sale_items + payments are deleted by FK.
+    // Stock movements linked via sale_id are set NULL (they survive for ledger history).
+    await db.query('DELETE FROM sales WHERE id = $1 AND business_id = $2', [
+      req.params.id,
+      business.id,
+    ]);
+
+    res.redirect('/dashboard/sales');
   } catch (err) {
     next(err);
   }

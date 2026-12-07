@@ -53,4 +53,8 @@ async function getActiveBusiness(userId) {
   return ensureFreshPlan(rows[0]);
 }
 
-module.exports = { PLAN_LIMITS, limitsFor, ensureFreshPlan, getActiveBusiness };
+function isPremium(business) {
+  return !!(business && business.plan === 'premium' && business.subscription_status === 'active');
+}
+
+module.exports = { PLAN_LIMITS, limitsFor, ensureFreshPlan, getActiveBusiness, isPremium };

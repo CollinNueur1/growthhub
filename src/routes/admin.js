@@ -77,26 +77,66 @@ router.post('/businesses/:id/extend-trial', async (req, res, next) => {
   }
 });
 
-// Activate premium for N months (default 1 = 30 days)
+// Activate premium for N months (default 1 = 30 days) + record subscription expense
 router.post('/businesses/:id/activate-premium', async (req, res, next) => {
+  const client = await db.connect();
   try {
-    const months = parseInt(req.body.months || '1', 10) || 1;
+    await client.query('BEGIN');
+    const months = Math.max(1, parseInt(req.body.months || '1', 10) || 1);
     const days = months * 30;
-    const { rows } = await db.query(
+
+    // Fetch the business first
+    const { rows: bizRows } = await client.query(
+      'SELECT id, name FROM businesses WHERE id = $1',
+      [req.params.id]
+    );
+    const business = bizRows[0];
+    if (!business) {
+      await client.query('ROLLBACK');
+      return res.status(404).send('Business not found');
+    }
+
+    // Update plan
+    await client.query(
       `UPDATE businesses
        SET plan = 'premium',
            subscription_status = 'active',
            subscription_ends_at = GREATEST(COALESCE(subscription_ends_at, now()), now()) + ($1 || ' days')::interval
-       WHERE id = $2
-       RETURNING name`,
-      [days, req.params.id]
+       WHERE id = $2`,
+      [days, business.id]
     );
-    if (!rows[0]) return res.status(404).send('Business not found');
+
+    // Fetch premium price from platform_settings
+    const { rows: priceRows } = await client.query(
+      "SELECT value FROM platform_settings WHERE key = 'premium_price_ugx'"
+    );
+    const pricePerMonth = Number(priceRows[0]?.value || 0);
+    const totalAmount = pricePerMonth * months;
+
+    // Create the auto subscription expense (spent_at = now)
+    if (totalAmount > 0) {
+      await client.query(
+        `INSERT INTO expenses
+           (business_id, description, amount, category, spent_at, is_system_generated)
+         VALUES ($1, $2, $3, $4, now(), TRUE)`,
+        [
+          business.id,
+          `GrowthHub Premium subscription — ${months} month${months === 1 ? '' : 's'}`,
+          totalAmount,
+          'GrowthHub subscription',
+        ]
+      );
+    }
+
+    await client.query('COMMIT');
     res.redirect('/admin?notice=' + encodeURIComponent(
-      `Premium activated for ${rows[0].name} for ${months} month(s).`
+      `Premium activated for ${business.name} for ${months} month(s). Subscription expense recorded: UGX ${totalAmount.toLocaleString()}.`
     ));
   } catch (err) {
+    await client.query('ROLLBACK');
     next(err);
+  } finally {
+    client.release();
   }
 });
 

@@ -25,43 +25,47 @@
   <main class="container">
 
   <h1>Marketplace</h1>
-  <p class="muted">Products from shops across GrowthHub. Add items from any shop to your order — each shop gets their part.</p>
+  <p class="muted">Products from shops across GrowthHub. Add items from any shop — each shop gets their part.</p>
 
   <% if (typeof req !== 'undefined' && req.query && req.query.orderError) { %>
     <div class="error"><%= req.query.orderError %></div>
   <% } %>
 
-  <form method="get" action="/marketplace" class="inline-form">
-    <input name="q" value="<%= q %>" placeholder="Search products or shops…" style="min-width:220px;">
-    <select name="category">
-      <option value="">All categories</option>
-      <% platformCategories.forEach(c => { %>
-        <option value="<%= c.id %>" <%= String(platformCategoryId) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
-      <% }) %>
-    </select>
-    <select name="shop">
-      <option value="">All shops</option>
-      <% shops.forEach(s => { %>
-        <option value="<%= s.id %>" <%= String(businessId) === String(s.id) ? 'selected' : '' %>><%= s.name %></option>
-      <% }) %>
-    </select>
-    <button class="btn" type="submit">Filter</button>
-    <a class="btn btn-secondary" href="/marketplace">Clear</a>
+  <form method="get" action="/marketplace" class="marketplace-search-form">
+    <div class="marketplace-search-row">
+      <input name="q" value="<%= q %>" placeholder="Search products, shops, or keywords…" class="marketplace-search-input" autofocus>
+      <button class="btn" type="submit">Search</button>
+    </div>
+    <div class="marketplace-filter-row">
+      <select name="category">
+        <option value="">All categories</option>
+        <% platformCategories.forEach(c => { %>
+          <option value="<%= c.id %>" <%= String(platformCategoryId) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+        <% }) %>
+      </select>
+      <select name="shop">
+        <option value="">All shops</option>
+        <% shops.forEach(s => { %>
+          <option value="<%= s.id %>" <%= String(businessId) === String(s.id) ? 'selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+      <a class="link-btn" href="/marketplace" style="font-size:0.85rem;">Clear filters</a>
+    </div>
   </form>
 
-  <p class="muted"><%= total %> product<%= total === 1 ? '' : 's' %> found</p>
+  <p class="muted"><%= total %> product<%= total === 1 ? '' : 's' %> found<% if (searchActive) { %> for your filters<% } %></p>
 
   <% if (products.length === 0) { %>
-    <p class="muted">No products match. Try a different filter.</p>
-  <% } else { %>
+    <p class="muted">No products match. Try a different search or filter.</p>
+  <% } else if (searchActive) { %>
+    <%# filtered result: single flat grid %>
     <div class="product-grid">
       <% products.forEach(p => { %>
         <div class="product-tile" data-product='<%= JSON.stringify({id:p.id,name:p.name,price:Number(p.price),business_name:p.business_name,business_slug:p.business_slug}) %>'>
           <div class="product-tile-img" data-slider>
             <% if (p.images && p.images.length > 0) { %>
               <% p.images.forEach((img, idx) => { %>
-                <img src="<%= img.url %>" alt="<%= p.name %>" loading="lazy"
-                     class="slider-img<%= idx === 0 ? ' active' : '' %>">
+                <img src="<%= img.url %>" alt="<%= p.name %>" loading="lazy" class="slider-img<%= idx === 0 ? ' active' : '' %>">
               <% }) %>
               <% if (p.images.length > 1) { %>
                 <div class="slider-dots">
@@ -77,26 +81,61 @@
           <div class="product-tile-body">
             <h3 class="product-tile-name"><%= p.name %></h3>
             <p class="product-tile-price">UGX <%= Number(p.price).toFixed(0) %></p>
-            <p class="product-tile-meta">
-              <a href="/b/<%= p.business_slug %>"><%= p.business_name %></a>
-              · <%= p.platform_category_name || '—' %>
-            </p>
+            <p class="product-tile-meta"><a href="/b/<%= p.business_slug %>"><%= p.business_name %></a> · <%= p.platform_category_name || '—' %></p>
             <button type="button" class="btn" data-add-to-mkt style="width:100%;margin-top:0.4rem;">Add to order</button>
           </div>
         </div>
       <% }) %>
     </div>
+  <% } else { %>
+    <%# grouped by category %>
+    <% groupedList.forEach(group => { %>
+      <section class="marketplace-category-section">
+        <h2 class="marketplace-category-title">
+          <%= group.name %>
+          <span class="muted" style="font-size:0.85rem;font-weight:500;">(<%= group.products.length %>)</span>
+        </h2>
+        <div class="product-grid">
+          <% group.products.forEach(p => { %>
+            <div class="product-tile" data-product='<%= JSON.stringify({id:p.id,name:p.name,price:Number(p.price),business_name:p.business_name,business_slug:p.business_slug}) %>'>
+              <div class="product-tile-img" data-slider>
+                <% if (p.images && p.images.length > 0) { %>
+                  <% p.images.forEach((img, idx) => { %>
+                    <img src="<%= img.url %>" alt="<%= p.name %>" loading="lazy" class="slider-img<%= idx === 0 ? ' active' : '' %>">
+                  <% }) %>
+                  <% if (p.images.length > 1) { %>
+                    <div class="slider-dots">
+                      <% p.images.forEach((_, idx) => { %>
+                        <span class="dot<%= idx === 0 ? ' active' : '' %>"></span>
+                      <% }) %>
+                    </div>
+                  <% } %>
+                <% } else { %>
+                  <div class="product-tile-img-placeholder">No image</div>
+                <% } %>
+              </div>
+              <div class="product-tile-body">
+                <h3 class="product-tile-name"><%= p.name %></h3>
+                <p class="product-tile-price">UGX <%= Number(p.price).toFixed(0) %></p>
+                <p class="product-tile-meta"><a href="/b/<%= p.business_slug %>"><%= p.business_name %></a></p>
+                <button type="button" class="btn" data-add-to-mkt style="width:100%;margin-top:0.4rem;">Add to order</button>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+    <% }) %>
+  <% } %>
 
-    <% if (totalPages > 1) { %>
-      <div style="display:flex;gap:0.5rem;justify-content:center;margin:1.5rem 0;">
-        <% for (let i = 1; i <= totalPages; i++) { %>
-          <a class="btn <%= i === page ? '' : 'btn-secondary' %>"
-             href="?q=<%= encodeURIComponent(q) %>&category=<%= platformCategoryId %>&shop=<%= businessId %>&page=<%= i %>">
-            <%= i %>
-          </a>
-        <% } %>
-      </div>
-    <% } %>
+  <% if (totalPages > 1) { %>
+    <div style="display:flex;gap:0.5rem;justify-content:center;margin:1.5rem 0;">
+      <% for (let i = 1; i <= totalPages; i++) { %>
+        <a class="btn <%= i === page ? '' : 'btn-secondary' %>"
+           href="?q=<%= encodeURIComponent(q) %>&category=<%= platformCategoryId %>&shop=<%= businessId %>&page=<%= i %>">
+          <%= i %>
+        </a>
+      <% } %>
+    </div>
   <% } %>
 
   <!-- Floating cart -->

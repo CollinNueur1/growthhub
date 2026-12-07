@@ -15,15 +15,25 @@
         <% expenses.forEach(e => { %>
           <tr>
             <td><%= new Date(e.spent_at).toLocaleDateString() %></td>
-            <td><%= e.description %></td>
+            <td>
+              <%= e.description %>
+              <% if (e.is_system_generated) { %><span class="set-tag" style="margin-left:0.4rem;">auto</span><% } %>
+            </td>
             <td><%= e.category || '—' %></td>
-            <td><%= Number(e.amount).toFixed(0) %></td>
+            <td>
+              <%= Number(e.amount).toFixed(0) %>
+              <% if (e.is_system_generated) { %><br><span class="muted" style="font-size:0.75rem;">GrowthHub subscription</span><% } %>
+            </td>
             <td class="actions">
               <a href="/dashboard/expenses/<%= e.id %>/edit">Edit</a>
-              <form method="post" action="/dashboard/expenses/<%= e.id %>/delete"
-                    class="inline" onsubmit="return confirm('Delete this expense?')">
-                <button class="link-btn" type="submit">Delete</button>
-              </form>
+              <% if (e.is_system_generated) { %>
+                <span class="muted" style="font-size:0.8rem;">(system)</span>
+              <% } else if (isPremium(business) && !isSeller) { %>
+                <form method="post" action="/dashboard/expenses/<%= e.id %>/delete" class="inline"
+                      onsubmit="return confirm('Delete this expense?')">
+                  <button class="link-btn" type="submit" style="color:#991b1b;">Delete</button>
+                </form>
+              <% } %>
             </td>
           </tr>
         <% }) %>

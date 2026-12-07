@@ -19,10 +19,16 @@
           <td><%= Number(s.total_amount).toFixed(0) %></td>
           <td><%= Number(s.paid).toFixed(0) %></td>
           <td><%= bal > 0 ? bal.toFixed(0) : '0' %></td>
-          <td>
+          <td class="actions">
             <a href="/dashboard/sales/<%= s.id %>/receipt">Receipt</a>
             <% if (bal > 0.001) { %>
               · <a href="/dashboard/payments/<%= s.id %>/new">Record payment</a>
+            <% } %>
+            <% if (typeof isPremium === 'function' && isPremium(business) && !isSeller) { %>
+              <form method="post" action="/dashboard/sales/<%= s.id %>/delete" class="inline"
+                    onsubmit="return confirm('Delete this sale? This cannot be undone. Payments linked to this sale will also be removed.')">
+                <button class="link-btn" type="submit" style="color:#991b1b;">Delete</button>
+              </form>
             <% } %>
           </td>
         </tr>

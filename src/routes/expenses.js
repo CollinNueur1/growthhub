@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { blockIfPaused } = require('../middleware/paused');
+const { isPremium } = require('../plan');
 
 const router = express.Router();
 
@@ -63,6 +64,8 @@ router.get('/', requireAuth, async (req, res, next) => {
       countMonth: thisMonth.rows[0].n,
       recent: recent.rows,
       error: req.query.error || null,
+      isPremium: (b) => isPremium(b),
+      isSeller: res.locals.isSeller,
     });
   } catch (err) {
     next(err);
@@ -88,7 +91,13 @@ router.get('/all', requireAuth, async (req, res, next) => {
       params
     );
     const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
-    res.render('expenses/all', { business, expenses, total });
+    res.render('expenses/all', {
+      business,
+      expenses,
+      total,
+      isPremium: (b) => isPremium(b),
+      isSeller: res.locals.isSeller,
+    });
   } catch (err) {
     next(err);
   }
@@ -219,20 +228,33 @@ router.post('/:id', requireAuth, blockIfPaused, async (req, res, next) => {
   }
 });
 
-// Delete expense
+// Delete expense (premium only; system-generated expenses cannot be deleted)
 router.post('/:id/delete', requireAuth, blockIfPaused, async (req, res, next) => {
   try {
-    const business = await getBusiness(req.session.userId, res.locals.business);
-    if (!business) return res.redirect('/dashboard/business/new');
+    if (!isPremium(res.locals.business)) {
+      return res.redirect('/dashboard/billing?blocked=delete');
+    }
+    const business = res.locals.business;
 
-    const delParams = [req.params.id, business.id];
-    let delSql = 'DELETE FROM expenses WHERE id = $1 AND business_id = $2';
+    const params = [req.params.id, business.id];
+    let sql = 'SELECT * FROM expenses WHERE id = $1 AND business_id = $2';
     if (res.locals.isSeller) {
-      delParams.push(req.session.userId);
-      delSql += ` AND recorded_by_user_id = $${delParams.length}`;
+      params.push(req.session.userId);
+      sql += ` AND recorded_by_user_id = $${params.length}`;
+    }
+    const { rows } = await db.query(sql, params);
+    const exp = rows[0];
+    if (!exp) return res.status(404).send('Expense not found');
+    if (exp.is_system_generated) {
+      return res.redirect('/dashboard/expenses?error=' + encodeURIComponent(
+        'System-generated expenses (GrowthHub subscription) cannot be deleted.'
+      ));
     }
 
-    await db.query(delSql, delParams);
+    await db.query('DELETE FROM expenses WHERE id = $1 AND business_id = $2', [
+      req.params.id,
+      business.id,
+    ]);
     res.redirect('/dashboard/expenses');
   } catch (err) {
     next(err);

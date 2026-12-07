@@ -13,6 +13,7 @@ function describeBlocked(reason) {
     case 'csvExport':      return 'CSV export is a premium feature.';
     case 'products':       return 'You have reached the free plan product limit.';
     case 'sellers':        return 'Seller accounts are a premium feature.';
+    case 'delete':         return 'Deleting sales and expenses is a premium feature.';
     default:               return 'That feature requires an upgraded plan.';
   }
 }
