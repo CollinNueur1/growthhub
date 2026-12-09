@@ -3,206 +3,363 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GrowthHub — Business management for small businesses</title>
-  <meta name="description" content="GrowthHub helps small businesses in Uganda manage sales, stock, debts, expenses and reports — and gives them a free online storefront.">
+  <title>GrowthHub — POS, inventory & business management for Uganda</title>
+  <meta name="description" content="Sell, track stock, manage debts and grow your small business — from your shop counter or your phone. Free plan available. Built for Uganda.">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="landing">
+<body class="landing lp">
 
-  <header class="landing-topbar">
-    <div class="landing-inner">
-      <a href="/" class="landing-brand">GrowthHub</a>
-      <nav class="landing-nav">
+  <header class="lp-topbar">
+    <div class="lp-inner lp-topbar-inner">
+      <a href="/" class="lp-brand">GrowthHub</a>
+      <nav class="lp-nav">
+        <a href="#modules" class="lp-nav-link">Features</a>
+        <a href="#workspace" class="lp-nav-link">Workspace</a>
+        <a href="#pricing" class="lp-nav-link">Pricing</a>
+        <a href="#faq" class="lp-nav-link">FAQ</a>
         <% if (currentUser) { %>
-          <a href="/dashboard" class="landing-link">Dashboard</a>
+          <a href="/dashboard" class="lp-cta">Dashboard</a>
         <% } else { %>
-          <a href="/login" class="landing-link">Log in</a>
-          <a href="/register" class="landing-cta">Start free trial</a>
+          <a href="/login" class="lp-nav-link">Log in</a>
+          <a href="/register" class="lp-cta">Start free</a>
         <% } %>
       </nav>
     </div>
   </header>
 
-  <!-- HERO -->
-  <section class="landing-hero">
-    <div class="landing-inner hero-grid">
-      <div class="hero-text">
-        <span class="hero-tag">Built for small businesses</span>
-        <h1 class="hero-title">
-          Run your business.<br>
-          Grow your sales.
-        </h1>
-        <p class="hero-sub">
-          GrowthHub is a simple business management platform for small and medium-sized
-          businesses in Uganda. Track sales, stock, debts, expenses and reports in one place —
-          and get a free public storefront where customers can find you on WhatsApp.
+  <!-- ============ HERO ============ -->
+  <section class="lp-hero">
+    <div class="lp-inner lp-hero-grid">
+      <div class="lp-hero-text">
+        <span class="lp-eyebrow">POS &amp; BUSINESS MANAGEMENT FOR UGANDA</span>
+        <h1 class="lp-h1">Know your stock.<br>Own your numbers.</h1>
+        <p class="lp-lede">
+          Sell, track stock, manage customer debts and see your reports in one workspace.
+          From your shop counter to your phone — see what sold, what's owed and what needs attention.
         </p>
-        <div class="hero-actions">
+        <div class="lp-hero-actions">
           <% if (currentUser) { %>
-            <a class="landing-btn landing-btn-primary" href="/dashboard">Go to dashboard</a>
+            <a href="/dashboard" class="lp-btn lp-btn-primary">Go to dashboard</a>
           <% } else { %>
-            <a class="landing-btn landing-btn-primary" href="/register">Start 30-day free trial</a>
-            <a class="landing-btn landing-btn-ghost" href="/login">I already have an account</a>
+            <a href="/register" class="lp-btn lp-btn-primary">Start 30-day free trial</a>
+            <a href="/login" class="lp-btn lp-btn-ghost">I have an account</a>
           <% } %>
         </div>
-        <p class="hero-note">No card required · Free plan available after trial</p>
+        <p class="lp-hero-note">No card required · Free plan available after trial</p>
       </div>
-      <div class="hero-card" aria-hidden="true">
-        <div class="hero-card-row">
-          <span>Today's sales</span>
-          <strong>UGX 184,000</strong>
-        </div>
-        <div class="hero-card-row">
-          <span>Outstanding debts</span>
-          <strong>UGX 62,500</strong>
-        </div>
-        <div class="hero-card-row">
-          <span>Low stock</span>
-          <strong>3 items</strong>
-        </div>
-        <div class="hero-card-divider"></div>
-        <div class="hero-card-row small">
-          <span>Net profit this month</span>
-          <strong>UGX 412,000</strong>
+      <div class="lp-hero-visual" aria-hidden="true">
+        <div class="lp-mock">
+          <div class="lp-mock-row"><span>Today's sales</span><strong>UGX 184,000</strong></div>
+          <div class="lp-mock-row"><span>Outstanding debts</span><strong>UGX 62,500</strong></div>
+          <div class="lp-mock-row"><span>Low stock alerts</span><strong>3 items</strong></div>
+          <div class="lp-mock-divider"></div>
+          <div class="lp-mock-row lp-mock-row-sm"><span>Net this month</span><strong>UGX 412,000</strong></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- SOCIAL PROOF -->
-  <section class="landing-proof">
-    <div class="landing-inner proof-grid">
-      <div><strong><%= businessCount %></strong><span>business<%= businessCount === 1 ? '' : 'es' %></span></div>
-      <div><strong><%= productCount %></strong><span>products listed</span></div>
+  <!-- ============ SOCIAL PROOF STRIP ============ -->
+  <section class="lp-proof">
+    <div class="lp-inner lp-proof-inner">
+      <div><strong><%= businessCount %></strong><span>business<%= businessCount === 1 ? '' : 'es' %> using GrowthHub</span></div>
+      <div><strong><%= productCount %></strong><span>products managed</span></div>
       <div><strong><%= saleCount %></strong><span>sales recorded</span></div>
     </div>
   </section>
 
-  <!-- WHAT IT DOES -->
-  <section class="landing-section">
-    <div class="landing-inner">
-      <h2 class="section-title">Everything in one place</h2>
-      <p class="section-sub">Stop juggling notebooks, spreadsheets and memory. GrowthHub keeps it all together.</p>
+  <!-- ============ MODULES ============ -->
+  <section class="lp-section" id="modules">
+    <div class="lp-inner">
+      <h2 class="lp-h2">A connected workspace for the way you work.</h2>
+      <p class="lp-sub">Pick the modules you need. Everything is included in the trial — upgrade only when you're ready.</p>
 
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon">💳</div>
-          <h3>Point of Sale</h3>
-          <p>Record multi-item sales, print receipts, and take full or partial payments on the spot.</p>
+      <div class="lp-modules">
+        <div class="lp-module">
+          <div class="lp-module-icon">💳</div>
+          <h3>Point of sale</h3>
+          <p>Record multi-item sales, take full or partial payments and print customer receipts in seconds.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">📦</div>
-          <h3>Inventory</h3>
-          <p>Add products once, restock with one click, and see exactly what's selling and what's not.</p>
+        <div class="lp-module">
+          <div class="lp-module-icon">📦</div>
+          <h3>Products &amp; inventory</h3>
+          <p>Add products once, restock with one click, and track what sold and what's running low.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">🧾</div>
-          <h3>Debt tracking</h3>
-          <p>See who owes you what, with a live balance on every sale. No more forgotten customers.</p>
+        <div class="lp-module">
+          <div class="lp-module-icon">🧾</div>
+          <h3>Customer debts</h3>
+          <p>See who owes you what, with a live balance on every sale. Send a polite reminder on WhatsApp.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">💸</div>
+        <div class="lp-module">
+          <div class="lp-module-icon">💸</div>
           <h3>Expenses</h3>
           <p>Record expenses by category so you always know where the money went.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">📊</div>
+        <div class="lp-module">
+          <div class="lp-module-icon">📊</div>
           <h3>Reports</h3>
-          <p>Revenue, profit, cash available, top products, category performance — all on one page.</p>
+          <p>Revenue, profit, cash available, top products and category performance — on one page, any date range.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">🌐</div>
+        <div class="lp-module">
+          <div class="lp-module-icon">🌐</div>
           <h3>Public storefront</h3>
-          <p>A shareable link customers can open to see your products and reach you on WhatsApp.</p>
+          <p>A free, shareable shop link where customers can browse your products and order online.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- WHO IT'S FOR -->
-  <section class="landing-section landing-muted">
-    <div class="landing-inner">
-      <h2 class="section-title">Built for businesses like yours</h2>
-      <p class="section-sub">
-        Whether you sell chapati on the roadside, run a hardware shop, or manage a small grocery —
-        GrowthHub adapts to how you work.
-      </p>
-      <div class="audience-grid">
-        <div class="audience"><span>🛒</span> Retail shops</div>
-        <div class="audience"><span>🍔</span> Food &amp; drinks</div>
-        <div class="audience"><span>🔧</span> Hardware</div>
-        <div class="audience"><span>👕</span> Fashion &amp; clothing</div>
-        <div class="audience"><span>💊</span> Pharmacies</div>
-        <div class="audience"><span>✂️</span> Services</div>
-        <div class="audience"><span>📱</span> Electronics</div>
-        <div class="audience"><span>🌾</span> Agribusiness</div>
+  <!-- ============ WORKSPACE SHOWCASE ============ -->
+  <section class="lp-section lp-section-muted" id="workspace">
+    <div class="lp-inner">
+      <h2 class="lp-h2">There's more behind the counter.</h2>
+      <p class="lp-sub">See the actual workspace your team uses to manage products, track stock, run sales and review the business.</p>
+
+      <div class="lp-showcase-grid">
+        <figure class="lp-showcase">
+          <div class="lp-screenshot">
+            <img src="/images/landing/products.png" alt="Product management workspace"
+                 onerror="this.style.display='none'; this.parentNode.classList.add('lp-screenshot-empty'); this.parentNode.textContent='Add products.png to /public/images/landing/';">
+          </div>
+          <figcaption>
+            <h3>Product management</h3>
+            <p>Keep images, buying prices, selling prices and stock together.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="lp-showcase">
+          <div class="lp-screenshot">
+            <img src="/images/landing/inventory.png" alt="Inventory workspace"
+                 onerror="this.style.display='none'; this.parentNode.classList.add('lp-screenshot-empty'); this.parentNode.textContent='Add inventory.png to /public/images/landing/';">
+          </div>
+          <figcaption>
+            <h3>Stock visibility</h3>
+            <p>Active catalogue, stock levels and low-stock indicators at a glance.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="lp-showcase">
+          <div class="lp-screenshot">
+            <img src="/images/landing/debts.png" alt="Customer debts workspace"
+                 onerror="this.style.display='none'; this.parentNode.classList.add('lp-screenshot-empty'); this.parentNode.textContent='Add debts.png to /public/images/landing/';">
+          </div>
+          <figcaption>
+            <h3>Customer debts</h3>
+            <p>Track balances by customer and send reminders in one tap.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="lp-showcase">
+          <div class="lp-screenshot">
+            <img src="/images/landing/dashboard.png" alt="Business dashboard"
+                 onerror="this.style.display='none'; this.parentNode.classList.add('lp-screenshot-empty'); this.parentNode.textContent='Add dashboard.png to /public/images/landing/';">
+          </div>
+          <figcaption>
+            <h3>Business dashboard</h3>
+            <p>Sales, debts, low stock and recent activity on one screen.</p>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- PRICING -->
-  <section class="landing-section">
-    <div class="landing-inner">
-      <h2 class="section-title">Simple pricing</h2>
-      <p class="section-sub">Start free. Upgrade when you're ready.</p>
+  <!-- ============ THREE-UP FEATURE BLOCKS ============ -->
+  <section class="lp-section">
+    <div class="lp-inner">
+      <h2 class="lp-h2">Your whole business. Working together.</h2>
+      <p class="lp-sub">Good things happen when every part of your business is on the same page.</p>
 
-      <div class="pricing-grid">
-        <div class="pricing-card">
+      <div class="lp-threeup">
+        <div class="lp-threeup-card">
+          <span class="lp-pill">SELL WITH CONFIDENCE</span>
+          <h3>Make every sale feel simple.</h3>
+          <p>Record a multi-item sale, take full or partial payment and print a receipt — all from one screen.</p>
+        </div>
+        <div class="lp-threeup-card">
+          <span class="lp-pill">STAY IN CONTROL</span>
+          <h3>Know where your stock went.</h3>
+          <p>Every restock and every sale is logged, so you can see exactly how stock got to where it is.</p>
+        </div>
+        <div class="lp-threeup-card">
+          <span class="lp-pill">BUILD RELATIONSHIPS</span>
+          <h3>Keep the conversation going.</h3>
+          <p>When a customer owes you, send a friendly reminder on WhatsApp — from your own WhatsApp, in your own name.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STOREFRONT SHOWCASE ============ -->
+  <section class="lp-section lp-section-muted">
+    <div class="lp-inner">
+      <h2 class="lp-h2">See a storefront in action.</h2>
+      <p class="lp-sub">Every business gets a free public shop page customers can open from any phone.</p>
+
+      <div class="lp-storefront">
+        <div class="lp-storefront-mock" aria-hidden="true">
+          <div class="lp-storefront-header">
+            <strong>Kampala Hardware</strong>
+            <span class="lp-badge lp-badge-public">Storefront preview</span>
+          </div>
+          <div class="lp-storefront-grid">
+            <div class="lp-storefront-card"><div class="lp-storefront-img"></div><p>Hammer</p><strong>UGX 15,000</strong></div>
+            <div class="lp-storefront-card"><div class="lp-storefront-img"></div><p>Nails (1kg)</p><strong>UGX 8,000</strong></div>
+            <div class="lp-storefront-card"><div class="lp-storefront-img"></div><p>Paint brush</p><strong>UGX 4,500</strong></div>
+          </div>
+        </div>
+        <div class="lp-storefront-copy">
+          <h3>Customers browse. You get an order.</h3>
+          <p>Share your storefront link on WhatsApp or social media. Customers can tap products, add them to a cart and place an order — then you get it in your dashboard.</p>
+          <ul class="lp-check-list">
+            <li>Free with every plan</li>
+            <li>Works on any phone — no app to install</li>
+            <li>Marketplace listing option to reach new customers</li>
+          </ul>
+          <% if (!currentUser) { %>
+            <a href="/register" class="lp-btn lp-btn-primary">Create your free storefront</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SELF-SERVICE SETUP ============ -->
+  <section class="lp-section">
+    <div class="lp-inner">
+      <h2 class="lp-h2">Your business. Your own account.</h2>
+      <p class="lp-sub">Register yourself in minutes — no waiting for our team.</p>
+
+      <ol class="lp-steps">
+        <li class="lp-step">
+          <span class="lp-step-num">01</span>
+          <div>
+            <h3>Register your business</h3>
+            <p>Choose the free plan or start a trial, enter your business name and contact details, and create your admin account.</p>
+          </div>
+        </li>
+        <li class="lp-step">
+          <span class="lp-step-num">02</span>
+          <div>
+            <h3>Add your products and team</h3>
+            <p>Add your products or upload photos, set your prices and stock, and invite the people who will help you sell.</p>
+          </div>
+        </li>
+        <li class="lp-step">
+          <span class="lp-step-num">03</span>
+          <div>
+            <h3>Start selling</h3>
+            <p>Record your first sale, print a receipt, and see your dashboard come to life. Upgrade to premium when you're ready.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="lp-section lp-section-muted" id="pricing">
+    <div class="lp-inner">
+      <h2 class="lp-h2">Simple pricing.</h2>
+      <p class="lp-sub">Start free. Upgrade to premium when you're ready.</p>
+
+      <div class="lp-pricing">
+        <div class="lp-price-card">
           <h3>Free</h3>
-          <p class="price-line"><strong>UGX 0</strong> / forever</p>
-          <ul>
+          <p class="lp-price-line"><strong>UGX 0</strong><span>forever</span></p>
+          <ul class="lp-check-list">
             <li>Up to 20 products</li>
             <li>Point of sale &amp; receipts</li>
-            <li>Debt tracking</li>
+            <li>Customer debt tracking</li>
             <li>Basic reports</li>
             <li>Public storefront</li>
           </ul>
-          <a class="landing-btn landing-btn-ghost" href="/register">Get started</a>
+          <a href="/register" class="lp-btn lp-btn-ghost lp-btn-block">Get started</a>
         </div>
-        <div class="pricing-card pricing-featured">
-          <div class="badge">Start here</div>
+
+        <div class="lp-price-card lp-price-featured">
+          <span class="lp-badge lp-badge-trial">Start here</span>
           <h3>Trial</h3>
-          <p class="price-line"><strong>30 days free</strong> · all features</p>
-          <ul>
+          <p class="lp-price-line"><strong>30 days free</strong><span>all features</span></p>
+          <ul class="lp-check-list">
             <li>Unlimited products</li>
             <li>Inventory &amp; restocking history</li>
             <li>Advanced reports &amp; CSV export</li>
             <li>Category performance</li>
             <li>Everything in Free</li>
           </ul>
-          <a class="landing-btn landing-btn-primary" href="/register">Start free trial</a>
+          <a href="/register" class="lp-btn lp-btn-primary lp-btn-block">Start free trial</a>
         </div>
-        <div class="pricing-card">
+
+        <div class="lp-price-card">
           <h3>Premium</h3>
-          <p class="price-line"><strong>UGX 30,000</strong> / month</p>
-          <ul>
+          <p class="lp-price-line"><strong>UGX 30,000</strong><span>per month</span></p>
+          <ul class="lp-check-list">
             <li>Everything in Trial</li>
-            <li>Continued full access after trial</li>
+            <li>Delete sales &amp; expenses</li>
+            <li>Auto-recorded subscription in your expenses</li>
             <li>Priority support</li>
             <li>Early access to new features</li>
           </ul>
-          <a class="landing-btn landing-btn-ghost" href="/register">Start, then upgrade</a>
+          <a href="/register" class="lp-btn lp-btn-ghost lp-btn-block">Start, then upgrade</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FINAL CTA -->
-  <section class="landing-final">
-    <div class="landing-inner landing-final-inner">
+  <!-- ============ FAQ ============ -->
+  <section class="lp-section" id="faq">
+    <div class="lp-inner">
+      <h2 class="lp-h2">A few things you might be wondering.</h2>
+
+      <div class="lp-faq">
+        <details class="lp-faq-item">
+          <summary>Is GrowthHub right for my business?</summary>
+          <p>GrowthHub suits retail shops, pharmacies, hardware stores, cafés, service businesses and any small or medium business that sells products or services and wants to track sales, stock, debts and expenses in one place.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>Can I register and try it myself?</summary>
+          <p>Yes. Click <strong>Start free trial</strong>, register your business and you're in. No waiting for our team. The trial gives you full access to every feature for 30 days.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>Can I add more features as I grow?</summary>
+          <p>Yes. The free plan gives you the basics; the premium plan unlocks advanced features like deleting sales and expenses, category performance reports and CSV exports. New features roll out periodically.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>Can I keep selling without internet?</summary>
+          <p>GrowthHub shows a clear online/offline indicator on the POS page and prevents you from losing a sale while offline. Full offline selling (queued sales that sync when you reconnect) is on our roadmap.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>Do I need to install an app?</summary>
+          <p>No. GrowthHub runs in your browser — on a phone, tablet or computer. Open the site, log in and start selling.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>What does Premium include that Trial doesn't?</summary>
+          <p>Premium continues everything the trial had (after 30 days) and adds premium features like deleting sales and expenses. Your GrowthHub subscription is automatically recorded as an expense in your books.</p>
+        </details>
+        <details class="lp-faq-item">
+          <summary>How do I pay for Premium?</summary>
+          <p>Pay via mobile money to the number shown in your <a href="/dashboard/billing">billing page</a> after you log in. Send proof of payment and our team will activate premium on your account.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="lp-final">
+    <div class="lp-inner lp-final-inner">
       <h2>Ready to run your business better?</h2>
       <p>Join the businesses already using GrowthHub.</p>
       <% if (!currentUser) { %>
-        <a class="landing-btn landing-btn-primary" href="/register">Start your free 30-day trial</a>
+        <a href="/register" class="lp-btn lp-btn-primary">Start your free 30-day trial</a>
       <% } else { %>
-        <a class="landing-btn landing-btn-primary" href="/dashboard">Go to dashboard</a>
+        <a href="/dashboard" class="lp-btn lp-btn-primary">Go to dashboard</a>
       <% } %>
     </div>
   </section>
 
-  <footer class="landing-footer">
-    <div class="landing-inner">
-      <p>© <%= new Date().getFullYear() %> GrowthHub · <a href="/login">Log in</a> · <a href="/register">Register</a></p>
+  <footer class="lp-footer">
+    <div class="lp-inner lp-footer-inner">
+      <p>© <%= new Date().getFullYear() %> GrowthHub · Built for Uganda</p>
+      <p><a href="/login">Log in</a> · <a href="/register">Register</a> · <a href="/marketplace">Marketplace</a> · <a href="/shops">Shops</a></p>
     </div>
   </footer>
 

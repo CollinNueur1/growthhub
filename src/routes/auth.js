@@ -29,7 +29,9 @@ router.post('/register', requireGuest, async (req, res, next) => {
 
     const hash = await bcrypt.hash(password, 10);
     const { rows } = await db.query(
-      'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id',
+      `INSERT INTO users (email, password_hash, role)
+       VALUES ($1, $2, 'business')
+       RETURNING id`,
       [email, hash]
     );
 
